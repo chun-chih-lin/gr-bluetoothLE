@@ -176,6 +176,8 @@ class ble_rf_sig_gen(gr.basic_block):
     def qfunc(self, x):
         return 0.5-0.5*special.erf(x/np.sqrt(2))
 
+    # -----------------------------------
+
     def pdu_in(self, pdu):
         print(f"pdu_in pdu: {pdu}, {type(pdu)}")
         if pmt.is_pair(pdu):
@@ -184,10 +186,20 @@ class ble_rf_sig_gen(gr.basic_block):
             msdu = pmt.symbol_to_string(pdu)
         else:
             return
-
         print(f"msdu = {msdu}")
         if self.is_hex(msdu):
             print("The input is valid")
+            adv_address = '1234567890AB'
+            payload_bits, payload_len = self.generate_payload(adv_address, msdu)
+            header = self.generate_header(payload_len)
+            ttl_pdu = f"{header}{payload_bits}"
+            ttl_pdu_bytes = list(int(ttl_pdu, 2).to_bytes(len(ttl_pdu) // 8, 'big'))
+            ttl_pdu_crc, crc = self.crc24(ttl_pdu)
+            ttl_pdu_crc_ary = self.bit_to_array(ttl_pdu_crc, len(ttl_pdu)+self.CRC_LEN)
+
+            phy_bits = self.generate_phy_frame(self.get_preamble(), self.get_access_address(), ttl_pdu_crc_ary)
+            waveform, i_v, q_v = self.GMSK_Mod(phy_bits)
+
         else:
             print("The input is invalid. Not hex.")
 
