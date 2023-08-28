@@ -186,7 +186,7 @@ class ble_rf_sig_gen(gr.basic_block):
             return
 
         print(f"msdu = {msdu}")
-        if self.if_hex(msdu):
+        if self.is_hex(msdu):
             print("The input is valid")
         else:
             print("The input is invalid. Not hex.")
