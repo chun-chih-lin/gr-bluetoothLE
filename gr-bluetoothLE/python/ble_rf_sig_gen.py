@@ -20,7 +20,9 @@
 #
 
 
-import numpy
+import numpy as np
+from scipy import special
+from scipy import signal
 import pmt
 import json
 from gnuradio import gr
