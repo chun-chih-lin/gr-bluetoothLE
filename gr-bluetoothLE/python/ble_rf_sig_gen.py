@@ -53,6 +53,8 @@ class ble_rf_sig_gen(gr.basic_block):
         self.set_msg_handler(pmt.string_to_symbol("pdu in"), self.pdu_in)
         self.message_port_register_out(pmt.string_to_symbol("tx out"))
 
+        self.waveform = None
+
     # ==========================================================
     def crc24(self, data):
         # poly = 16778843
@@ -198,6 +200,8 @@ class ble_rf_sig_gen(gr.basic_block):
 
             phy_bits = self.generate_phy_frame(self.get_preamble(), self.get_access_address(), ttl_pdu_crc_ary)
             waveform, i_v, q_v = self.GMSK_Mod(phy_bits)
+            
+            self.waveform = waveform
 
         else:
             print("The input is invalid. Not hex.")
@@ -208,4 +212,8 @@ class ble_rf_sig_gen(gr.basic_block):
             ninput_items_required[i] = noutput_items
 
     def general_work(self, input_items, output_items):
-        return False
+        if self.waveform is not None:
+            output_items[0][:] = self.waveform
+            return len(output_items[0])
+        else:
+            return False
