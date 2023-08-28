@@ -78,6 +78,13 @@ class ble_rf_sig_gen(gr.basic_block):
     def hex_to_bits(self, hex_str, bit_len=4):
         return format(int(hex_str, 16), 'b').zfill(bit_len)
 
+    def is_hex(self, msg):
+        try:
+            int(msg, 16)
+            return True
+        except ValueError:
+            return False
+
     # ==========================================================
     # Generating packet details
     def generate_payload(self, adv_address, message_bytes):
@@ -179,6 +186,10 @@ class ble_rf_sig_gen(gr.basic_block):
             return
 
         print(f"msdu = {msdu}")
+        if self.if_hex(msdu):
+            print("The input is valid")
+        else:
+            print("The input is invalid. Not hex.")
 
     def forecast(self, noutput_items, ninput_items_required):
         #setup size of input_items[i] for work call
