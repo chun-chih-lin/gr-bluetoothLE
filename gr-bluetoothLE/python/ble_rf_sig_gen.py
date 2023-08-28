@@ -21,6 +21,7 @@
 
 
 import numpy as np
+import scipy
 from scipy import special
 from scipy import signal
 import pmt
