@@ -33,7 +33,7 @@ class ble_rf_sig_gen(gr.basic_block):
         gr.basic_block.__init__(self,
             name="ble_rf_sig_gen",
             in_sig=None,
-            out_sig=None)
+            out_sig=[np.complex64])
 
         # Initialization
         self.POLY_INIT = 0x555555
@@ -177,7 +177,6 @@ class ble_rf_sig_gen(gr.basic_block):
         return 0.5-0.5*special.erf(x/np.sqrt(2))
 
     # -----------------------------------
-
     def pdu_in(self, pdu):
         print(f"pdu_in pdu: {pdu}, {type(pdu)}")
         if pmt.is_pair(pdu):
