@@ -39,4 +39,5 @@ except module_not_found_error:
     pass
 
 # import any pure python here
+from .ble_rf_sig_gen import ble_rf_sig_gen
 #

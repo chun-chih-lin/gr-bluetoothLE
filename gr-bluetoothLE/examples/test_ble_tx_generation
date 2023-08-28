@@ -1,0 +1,87 @@
+options:
+  parameters:
+    author: root
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: ''
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: test_ble_tx_generation
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Not titled yet
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: '32000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [184, 12]
+    rotation: 0
+    state: enabled
+- name: bluetoothLE_ble_rf_sig_gen_0
+  id: bluetoothLE_ble_rf_sig_gen
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [784, 304.0]
+    rotation: 0
+    state: true
+- name: pydatabase_redis_source_0
+  id: pydatabase_redis_source
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    db_ch: channel_1
+    db_host: localhost
+    db_idx: '0'
+    db_port: '6379'
+    debug: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [528, 268.0]
+    rotation: 0
+    state: true
+
+connections:
+- [pydatabase_redis_source_0, pdu, bluetoothLE_ble_rf_sig_gen_0, pdu in]
+
+metadata:
+  file_format: 1
