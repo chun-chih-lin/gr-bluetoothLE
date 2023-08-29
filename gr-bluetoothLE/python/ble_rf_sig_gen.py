@@ -218,10 +218,13 @@ class ble_rf_sig_gen(gr.basic_block):
         _len = len(pdu_message)
         if (_len > 0):
             if self.waveform is not None:
-                output_items[0][:] = self.waveform
+                print(f"len(output_items[0]: {len(output_items[0])})")
+                print(f"len(self.waveform): {len(self.waveform)}")
+                output_items[0][0:len(self.waveform)] = self.waveform
+                output_len = len(self.waveform)
                 pdu_message = ""
                 self.waveform = None
-                return len(output_items[0])
+                return output_len
 
         return (0)
 
