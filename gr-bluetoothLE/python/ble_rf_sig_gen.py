@@ -28,6 +28,8 @@ import pmt
 import json
 from gnuradio import gr
 
+pdu_message = ""
+
 class ble_rf_sig_gen(gr.basic_block):
     def __init__(self):
         gr.basic_block.__init__(self,
@@ -180,18 +182,19 @@ class ble_rf_sig_gen(gr.basic_block):
 
     # -----------------------------------
     def pdu_in(self, pdu):
+        global pdu_message
         print(f"pdu_in pdu: {pdu}, {type(pdu)}")
         if pmt.is_pair(pdu):
-            msdu = pmt.to_python(pmt.car(pdu))
+            pdu_message = pmt.to_python(pmt.car(pdu))
         elif pmt.is_symbol(pdu):
-            msdu = pmt.symbol_to_string(pdu)
+            pdu_message = pmt.symbol_to_string(pdu)
         else:
             return
-        print(f"msdu = {msdu}")
-        if self.is_hex(msdu):
+        print(f"pdu_message = {pdu_message}")
+        if self.is_hex(pdu_message):
             print("The input is valid")
             adv_address = '1234567890AB'
-            payload_bits, payload_len = self.generate_payload(adv_address, msdu)
+            payload_bits, payload_len = self.generate_payload(adv_address, pdu_message)
             header = self.generate_header(payload_len)
             ttl_pdu = f"{header}{payload_bits}"
             ttl_pdu_bytes = list(int(ttl_pdu, 2).to_bytes(len(ttl_pdu) // 8, 'big'))
@@ -202,7 +205,6 @@ class ble_rf_sig_gen(gr.basic_block):
             waveform, i_v, q_v = self.GMSK_Mod(phy_bits)
             
             self.waveform = waveform
-
         else:
             print("The input is invalid. Not hex.")
 
@@ -212,8 +214,14 @@ class ble_rf_sig_gen(gr.basic_block):
             ninput_items_required[i] = noutput_items
 
     def general_work(self, input_items, output_items):
-        if self.waveform is not None:
-            output_items[0][:] = self.waveform
-            return len(output_items[0])
-        else:
-            return False
+        global pdu_message
+        _len = len(pdu_message)
+        if (_len > 0):
+            if self.waveform is not None:
+                output_items[0][:] = self.waveform
+                pdu_message = ""
+                self.waveform = None
+                return len(output_items[0])
+
+        return (0)
+
