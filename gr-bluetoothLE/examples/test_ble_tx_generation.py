@@ -72,13 +72,13 @@ class test_ble_tx_generation(gr.top_block, Qt.QWidget):
         ##################################################
         # Variables
         ##################################################
-        self.samp_rate = samp_rate = 32000
+        self.samp_rate = samp_rate = 10
 
         ##################################################
         # Blocks
         ##################################################
         self.qtgui_time_sink_x_0 = qtgui.time_sink_c(
-            1024, #size
+            10, #size
             samp_rate, #samp_rate
             "", #name
             1 #number of inputs
@@ -128,14 +128,14 @@ class test_ble_tx_generation(gr.top_block, Qt.QWidget):
         self._qtgui_time_sink_x_0_win = sip.wrapinstance(self.qtgui_time_sink_x_0.pyqwidget(), Qt.QWidget)
         self.top_layout.addWidget(self._qtgui_time_sink_x_0_win)
         self.pydatabase_redis_source_0 = pydatabase.redis_source('channel_1', 6379, 'localhost', 0, False)
-        self.bluetoothLE_ble_rf_sig_gen_0 = bluetoothLE.ble_rf_sig_gen()
+        self.bluetoothLE_test_tx_gen_0 = bluetoothLE.test_tx_gen()
 
 
         ##################################################
         # Connections
         ##################################################
-        self.msg_connect((self.pydatabase_redis_source_0, 'pdu'), (self.bluetoothLE_ble_rf_sig_gen_0, 'pdu in'))
-        self.connect((self.bluetoothLE_ble_rf_sig_gen_0, 0), (self.qtgui_time_sink_x_0, 0))
+        self.msg_connect((self.pydatabase_redis_source_0, 'pdu'), (self.bluetoothLE_test_tx_gen_0, 'msg in'))
+        self.connect((self.bluetoothLE_test_tx_gen_0, 0), (self.qtgui_time_sink_x_0, 0))
 
 
     def closeEvent(self, event):

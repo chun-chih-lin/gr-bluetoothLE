@@ -19,5 +19,6 @@
 # Boston, MA 02110-1301, USA.
 
 install(FILES
-    bluetoothLE_ble_rf_sig_gen.block.yml DESTINATION share/gnuradio/grc/blocks
+    bluetoothLE_ble_rf_sig_gen.block.yml
+    bluetoothLE_test_tx_gen.block.yml DESTINATION share/gnuradio/grc/blocks
 )

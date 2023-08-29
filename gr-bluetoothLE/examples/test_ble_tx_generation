@@ -36,7 +36,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: '32000'
+    value: '10'
   states:
     bus_sink: false
     bus_source: false
@@ -58,6 +58,21 @@ blocks:
     bus_structure: null
     coordinate: [784, 304.0]
     rotation: 0
+    state: disabled
+- name: bluetoothLE_test_tx_gen_0
+  id: bluetoothLE_test_tx_gen
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [824, 408.0]
+    rotation: 0
     state: true
 - name: pydatabase_redis_source_0
   id: pydatabase_redis_source
@@ -78,7 +93,7 @@ blocks:
     bus_structure: null
     coordinate: [528, 268.0]
     rotation: 0
-    state: true
+    state: enabled
 - name: qtgui_time_sink_x_0
   id: qtgui_time_sink_x
   parameters:
@@ -134,7 +149,7 @@ blocks:
     marker9: '-1'
     name: '""'
     nconnections: '1'
-    size: '1024'
+    size: '10'
     srate: samp_rate
     stemplot: 'False'
     style1: '1'
@@ -173,13 +188,15 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1008, 284.0]
+    coordinate: [1056, 284.0]
     rotation: 0
     state: true
 
 connections:
 - [bluetoothLE_ble_rf_sig_gen_0, '0', qtgui_time_sink_x_0, '0']
+- [bluetoothLE_test_tx_gen_0, '0', qtgui_time_sink_x_0, '0']
 - [pydatabase_redis_source_0, pdu, bluetoothLE_ble_rf_sig_gen_0, pdu in]
+- [pydatabase_redis_source_0, pdu, bluetoothLE_test_tx_gen_0, msg in]
 
 metadata:
   file_format: 1
