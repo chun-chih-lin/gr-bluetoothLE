@@ -153,7 +153,7 @@ def qfunc(x):
 
 # ==========================================================
 def main():
-	mat_waveform = load_template_signal()
+	# mat_waveform = load_template_signal()
 
 	adv_address = '1234567890AB'			#12
 	message_bytes = '0123456789ABCDEF'		#16
@@ -172,6 +172,8 @@ def main():
 
 	phy_bits = generate_phy_frame(get_preamble(), get_access_address(), ttl_pdu_crc_ary)
 	waveform, i_v, q_v = GMSK_Mod(phy_bits)
+
+	np.save("numpy_gen_tx.npy", waveform)
 
 	# plt.plot(waveform.real)
 	# plt.plot(waveform.imag)
