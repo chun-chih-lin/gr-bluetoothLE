@@ -183,16 +183,17 @@ class ble_rf_sig_gen(gr.basic_block):
     # -----------------------------------
     def pdu_in(self, pdu):
         global pdu_message
-        print(f"pdu_in pdu: {pdu}, {type(pdu)}")
+        # print(f"pdu_in pdu: {pdu}, {type(pdu)}")
         if pmt.is_pair(pdu):
             pdu_message = pmt.to_python(pmt.car(pdu))
         elif pmt.is_symbol(pdu):
             pdu_message = pmt.symbol_to_string(pdu)
         else:
             return
-        print(f"pdu_message = {pdu_message}")
+        # print(f"pdu_message = {pdu_message}")
         if self.is_hex(pdu_message):
-            print("The input is valid")
+            # print("The input is valid")
+            pdu_message = "5513e6c5f16a54dc"
             adv_address = '1234567890AB'
             payload_bits, payload_len = self.generate_payload(adv_address, pdu_message)
             header = self.generate_header(payload_len)
@@ -206,6 +207,7 @@ class ble_rf_sig_gen(gr.basic_block):
             
             self.waveform = waveform
         else:
+            pdu_message = ""
             print("The input is invalid. Not hex.")
 
     def forecast(self, noutput_items, ninput_items_required):
@@ -218,13 +220,14 @@ class ble_rf_sig_gen(gr.basic_block):
         _len = len(pdu_message)
         if (_len > 0):
             if self.waveform is not None:
-                print(f"len(output_items[0]: {len(output_items[0])})")
-                print(f"len(self.waveform): {len(self.waveform)}")
+                # print(f"len(output_items[0]: {len(output_items[0])})")
+                # print(f"len(self.waveform): {len(self.waveform)}")
+                # output_items[0][:] = np.zeros((1, len(output_items[0][:])), dtype=np.complex64)
                 output_items[0][0:len(self.waveform)] = self.waveform
-                output_len = len(self.waveform)
+                # output_len = len(self.waveform)
                 pdu_message = ""
                 self.waveform = None
-                return output_len
-
-        return (0)
+                return len(output_items[0])
+        output_items[0][:] = np.zeros((1, len(output_items[0][:])), dtype=np.complex64)
+        return len(output_items[0])
 
