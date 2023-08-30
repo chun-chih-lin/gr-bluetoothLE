@@ -18,11 +18,11 @@ class fix_tx_source(gr.sync_block):
         gr.sync_block.__init__(self,
             name="fix_tx_source",
             in_sig=None,
-            out_sig=[numpy.complex])
+            out_sig=[numpy.complex64])
 
 
     def work(self, input_items, output_items):
         out = output_items[0]
         # <+signal processing here+>
-        out[:] = whatever
+        out[:] = np.load("../../python/bluetooth/numpy_gen_tx.npy")
         return len(output_items[0])
