@@ -41,4 +41,5 @@ except module_not_found_error:
 # import any pure python here
 from .ble_rf_sig_gen import ble_rf_sig_gen
 from .test_tx_gen import test_tx_gen
+from .fix_tx_source import fix_tx_source
 #

@@ -33,7 +33,8 @@ GR_PYTHON_INSTALL(
     FILES
     __init__.py
     ble_rf_sig_gen.py
-    test_tx_gen.py DESTINATION ${GR_PYTHON_DIR}/bluetoothLE
+    test_tx_gen.py
+    fix_tx_source.py DESTINATION ${GR_PYTHON_DIR}/bluetoothLE
 )
 
 ########################################################################
@@ -45,3 +46,4 @@ set(GR_TEST_TARGET_DEPS gnuradio-bluetoothLE)
 set(GR_TEST_PYTHON_DIRS ${CMAKE_BINARY_DIR}/swig)
 GR_ADD_TEST(qa_ble_rf_sig_gen ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_ble_rf_sig_gen.py)
 GR_ADD_TEST(qa_test_tx_gen ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_test_tx_gen.py)
+GR_ADD_TEST(qa_fix_tx_source ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_fix_tx_source.py)
