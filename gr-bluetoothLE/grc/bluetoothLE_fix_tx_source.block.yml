@@ -4,7 +4,7 @@ category: '[bluetoothLE]'
 
 templates:
   imports: import bluetoothLE
-  make: bluetoothLE.fix_tx_source()
+  make: bluetoothLE.fix_tx_source(${file_location})
 
 #  Make one 'parameters' list entry for every parameter you want settable from the GUI.
 #     Keys include:
@@ -12,6 +12,11 @@ templates:
 #     * label (label shown in the GUI)
 #     * dtype (e.g. int, float, complex, byte, short, xxx_vector, ...)
 #     * default
+parameters:
+- id: file_location
+  label: File Source
+  dtype: string
+  default: "/root/numpy_gen_tx.npy"
 
 #  Make one 'inputs' list entry per input and one 'outputs' list entry per output.
 #  Keys include:
