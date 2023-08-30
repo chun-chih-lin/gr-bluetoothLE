@@ -116,17 +116,10 @@ class ble_rf_sig_gen(gr.basic_block):
         return payload_bits, payload_len
 
     def generate_header(self, payload_len):
-        # tx_address, rx_address, pduTypeCode = self.generate_header_fields()
         rfu = '0'
         channel_selection = '0'
         pdu_length = bin(payload_len).replace("0b", "").zfill(8)
         return f"{self.PDU_TYPE_CODE}{rfu}{channel_selection}{self.TX_ADDR}{self.RX_ADDR}{pdu_length[::-1]}"
-
-    # def generate_header_fields(self):
-    #     tx_address = '1'
-    #     rx_address = '0'
-    #     pduTypeCode = '0000'
-    #     return tx_address, rx_address, pduTypeCode
 
     # ==========================================================
     # BLE packet transmission sample generation
@@ -140,7 +133,7 @@ class ble_rf_sig_gen(gr.basic_block):
         return preamble_bits + access_addr_bits + pdu_bits
 
     def get_gaussian_filter(self, bandwidthBitPeriodProduct=0.5, samplePerSymbol=8):
-        time_stamp = np.arange(-1, 1, 1/samplePerSymbol)
+        time_stamp = np.arange(-1, 1+1/samplePerSymbol, 1/samplePerSymbol)
         alpha = 2*np.pi*bandwidthBitPeriodProduct/np.sqrt(np.log(2))
         gauss_filter = np.array([self.qfunc(alpha*(2*t - bandwidthBitPeriodProduct)) - self.qfunc(alpha*(2*t + bandwidthBitPeriodProduct)) for t in time_stamp])
         K = np.pi/2/np.sum(gauss_filter)/(2*bandwidthBitPeriodProduct)

@@ -98,6 +98,7 @@ def get_preamble():
 
 def get_access_address():
 	return [0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1]
+	# return [1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 0]
 
 def get_temp_pdu():
 	return [1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 
@@ -110,7 +111,7 @@ def generate_phy_frame(preamble_bits, access_addr_bits, pdu_bits):
 	return preamble_bits + access_addr_bits + pdu_bits
 
 def get_gaussian_filter(bandwidthBitPeriodProduct=0.5, samplePerSymbol=8):
-	time_stamp = np.arange(-1, 1, 1/samplePerSymbol)
+	time_stamp = np.arange(-1, 1+1/samplePerSymbol, 1/samplePerSymbol)
 	alpha = 2*np.pi*bandwidthBitPeriodProduct/np.sqrt(np.log(2))
 	gauss_filter = np.array([qfunc(alpha*(2*t - bandwidthBitPeriodProduct)) - qfunc(alpha*(2*t + bandwidthBitPeriodProduct)) for t in time_stamp])
 	K = np.pi/2/np.sum(gauss_filter)/(2*bandwidthBitPeriodProduct)
@@ -145,7 +146,20 @@ def GMSK_Mod(bitArray, sps=8, modIndex=17, pulseLen=1):
 
 	i_sig = [np.cos(s) for s in c_t]
 	q_sig = [-np.sin(s) for s in c_t]
-	return np.array([x+1j*y for x, y in zip(i_sig, q_sig)]), i_sig, q_sig
+
+	# fig = plt.figure(figsize=(10, 7))
+	# fig.add_subplot(4, 1, 1)
+	# plt.plot(g_filter_odd)
+	# plt.plot(g_filter_even)
+	# plt.xlim((1, 50))
+
+	# fig.add_subplot(4, 1, 2)
+	# plt.plot(b_t)
+
+	# fig.add_subplot(4, 1, 3)
+	# plt.plot(c_t)
+
+	return np.array([x+1j*y for x, y in zip(i_sig, q_sig)]), i_sig, q_sig, fig
 	
 def qfunc(x):
 	return 0.5-0.5*special.erf(x/np.sqrt(2))
@@ -157,26 +171,30 @@ def main():
 
 	adv_address = '1234567890AB'			#12
 	message_bytes = '0123456789ABCDEF'		#16
-	message_bytes = '5513e6c5f16a54dc'		#16
+	# message_bytes = '5513e6c5f16a54dc'		#16
 
 	payload_bits, payload_len = generate_payload(adv_address, message_bytes)
 	header = generate_header(payload_len)
 	ttl_pdu = f"{header}{payload_bits}"
-	# print(f"{ttl_pdu = }, {len(ttl_pdu) = }")
 	ttl_pdu_bytes = list(int(ttl_pdu, 2).to_bytes(len(ttl_pdu) // 8, 'big'))
 	ttl_pdu_crc, crc = crc24(ttl_pdu)
-	# print(f"crc: {format(crc, f'0{24}b')}")
-	# print(f"ttl_pdu_crc: {format(ttl_pdu_crc, f'0{len(ttl_pdu)+24}b')}")
-	# print(f"{get_temp_pdu() = }")
 	ttl_pdu_crc_ary = bit_to_array(ttl_pdu_crc, len(ttl_pdu)+24)
 
 	phy_bits = generate_phy_frame(get_preamble(), get_access_address(), ttl_pdu_crc_ary)
-	waveform, i_v, q_v = GMSK_Mod(phy_bits)
+	waveform, i_v, q_v, fig = GMSK_Mod(phy_bits)
 
-	np.save("numpy_gen_tx.npy", waveform)
+	# np.save("numpy_gen_tx.npy", waveform)
+	matlab_gen_tx = io.loadmat("MyGMSK_0830.mat")
+	matlab_gen_tx = matlab_gen_tx["my_wave"]
+	# print(f"{matlab_gen_tx = }")
 
-	# plt.plot(waveform.real)
-	# plt.plot(waveform.imag)
+	# fig.add_subplot(4, 1, 4)
+	# plt.plot(waveform.real, 'b-')
+	# plt.plot(waveform.imag, 'r-')
+
+	# plt.plot(matlab_gen_tx.real, 'b-.')
+	# plt.plot(matlab_gen_tx.imag, 'r-.')
+	# plt.xlim((1, 50))
 	# plt.show()
 	pass
 
