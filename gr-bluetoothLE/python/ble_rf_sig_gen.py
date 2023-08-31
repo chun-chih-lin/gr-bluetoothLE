@@ -196,6 +196,7 @@ class ble_rf_sig_gen(gr.basic_block):
             ttl_pdu_crc_ary = self.bit_to_array(ttl_pdu_crc, len(ttl_pdu)+self.CRC_LEN)
 
             phy_bits = self.generate_phy_frame(self.get_preamble(), self.get_access_address(), ttl_pdu_crc_ary)
+            print(f"phy_bits: {phy_bits}")
             waveform, i_v, q_v = self.GMSK_Mod(phy_bits)
             
             self.waveform = waveform

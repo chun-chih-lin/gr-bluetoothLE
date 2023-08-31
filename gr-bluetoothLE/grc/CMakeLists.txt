@@ -21,5 +21,7 @@
 install(FILES
     bluetoothLE_ble_rf_sig_gen.block.yml
     bluetoothLE_test_tx_gen.block.yml
-    bluetoothLE_fix_tx_source.block.yml DESTINATION share/gnuradio/grc/blocks
+    bluetoothLE_fix_tx_source.block.yml
+    bluetoothLE_char_sink.block.yml
+    bluetoothLE_ble_mac_decode.block.yml DESTINATION share/gnuradio/grc/blocks
 )
