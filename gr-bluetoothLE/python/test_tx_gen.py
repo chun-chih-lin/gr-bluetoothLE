@@ -47,15 +47,16 @@ class test_tx_gen(gr.sync_block):
     def work(self, input_items, output_items):
         global textboxValue
         _len = len(textboxValue)
-
+        out = output_items[0]
         if (_len > 0):
             print(f"Something is input: {textboxValue}")
+            print(f"First 10 ele: {out[0:10]}")
             for x in range(_len):
-                output_items[0][x] = x+1j*x
-                print(f"{x}: {output_items[0][x]}")
+                out[x] = x+1j*x
+                print(f"{x}: {out[x]}")
             textboxValue = ""
             return len(output_items[0])
         else:
-            return (0)
+            return len(output_items[0])
 
 

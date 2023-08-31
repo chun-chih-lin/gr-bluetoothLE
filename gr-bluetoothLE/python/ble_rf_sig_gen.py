@@ -186,7 +186,7 @@ class ble_rf_sig_gen(gr.basic_block):
         # print(f"pdu_message = {pdu_message}")
         if self.is_hex(pdu_message):
             # print("The input is valid")
-            pdu_message = "5513e6c5f16a54dc"
+            # pdu_message = "5513e6c5f16a54dc"
             adv_address = '1234567890AB'
             payload_bits, payload_len = self.generate_payload(adv_address, pdu_message)
             header = self.generate_header(payload_len)
@@ -211,16 +211,14 @@ class ble_rf_sig_gen(gr.basic_block):
     def general_work(self, input_items, output_items):
         global pdu_message
         _len = len(pdu_message)
+        out = output_items[0]
         if (_len > 0):
             if self.waveform is not None:
-                # print(f"len(output_items[0]: {len(output_items[0])})")
-                # print(f"len(self.waveform): {len(self.waveform)}")
-                # output_items[0][:] = np.zeros((1, len(output_items[0][:])), dtype=np.complex64)
-                output_items[0][0:len(self.waveform)] = self.waveform
-                # output_len = len(self.waveform)
-                pdu_message = ""
-                self.waveform = None
-                return len(output_items[0])
-        output_items[0][:] = np.zeros((1, len(output_items[0][:])), dtype=np.complex64)
-        return len(output_items[0])
+                len_waveform = len(self.waveform)
+                if len(out) >= len_waveform:
+                    out[0:len_waveform] = self.waveform
+                    pdu_message = ""
+                    self.waveform = None
+                    return len_waveform
+        return 0
 

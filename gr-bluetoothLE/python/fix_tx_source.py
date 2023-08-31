@@ -27,8 +27,16 @@ class fix_tx_source(gr.sync_block):
 
     def work(self, input_items, output_items):
         out = output_items[0]
+        out[0:self.tx_wave_len] = self.tx_wave
+        """
+        for k in range(1500):
+            out[k] = k+1j*k
+        """
+        return len(output_items[0])
+        """
         if len(out) >= self.tx_wave_len:
             out[0:self.tx_wave_len] = self.tx_wave
             return len(output_items[0][:])
         else:
             return (0)
+        """
