@@ -22,7 +22,8 @@ class ble_mac_decode(gr.basic_block):
             in_sig=[np.float32],
             out_sig=None)
         
-        self.PREAMBLE = np.array([0, 1, 0, 1, 0, 1, 0, 1])
+        self.PREAMBLE = self.get_preamble()
+        self.ACC_ADDR = self.get_access_address()
         self.ACC_ADDR_LEN = 32
 
         self.message_port_register_out(pmt.string_to_symbol("mac out"))
@@ -31,7 +32,7 @@ class ble_mac_decode(gr.basic_block):
         return np.array([0, 1, 0, 1, 0, 1, 0, 1], dtype=int)
 
     def get_access_address(self):
-        return np.array([], dtype=int)
+        return np.array([0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1], dtype=int)
 
     def forecast(self, noutput_items, ninputs):
         # ninputs is the number of input connections
