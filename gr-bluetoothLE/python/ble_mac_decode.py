@@ -52,9 +52,10 @@ class ble_mac_decode(gr.basic_block):
         rx_address = bits[7]
         pdu_length = bits[8:]
 
-        return self.bits_ary_to_dec(pdu_length)
+        return int(self.bits_ary_to_dec(pdu_length))
 
     def bit2hex(self, bits):
+        print(f"bits: {bits}")
         bits = bits[::-1]
         bit_1 = ''.join(map(str, bits[0:4]))
         bit_2 = ''.join(map(str, bits[4:8]))
@@ -76,10 +77,11 @@ class ble_mac_decode(gr.basic_block):
             msg_str = msg_str + self.bit2hex(byte)
         return adv_addr, msg_str
 
-    def decode_mac(self, bit_ary):
+    def decode_mac(self, phy_bits):
         frame_start_idx = None
         acc_address_idx = None
         header_idx = None
+        phy_bits = list(map(int, phy_bits))
         for k, v in enumerate(phy_bits):
             if k+8 >= len(phy_bits):
                 return False
