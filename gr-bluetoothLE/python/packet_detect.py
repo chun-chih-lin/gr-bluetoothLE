@@ -59,7 +59,7 @@ class packet_detect(gr.basic_block):
                         self.plateau_count = 0
                         # Reset the number of copy
                         self.num_copy = 0
-                        print("Find Something!")
+                        #print("Find Something!")
                         break
                 else:
                     # Reset the plateau
@@ -92,7 +92,7 @@ class packet_detect(gr.basic_block):
             if self.num_copy == self.MAX_SAMPLES:
                 self.is_searching = 0
 
-            print(f"Copied: {consume_o}")
+            #print(f"Copied: {consume_o}")
             return consume_o
 
         # -------------------------------------------------------
