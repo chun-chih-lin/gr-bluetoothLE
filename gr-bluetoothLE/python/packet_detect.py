@@ -18,7 +18,7 @@ class packet_detect(gr.basic_block):
     def __init__(self, threshold, min_plateau):
         gr.basic_block.__init__(self,
             name="packet_detect",
-            in_sig=[np.float32, np.complex64],
+            in_sig=[np.complex64, np.float32],
             out_sig=[np.complex64])
         
         self.threshold = threshold
