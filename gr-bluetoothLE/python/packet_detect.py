@@ -93,6 +93,7 @@ class packet_detect(gr.basic_block):
                 self.is_searching = 0
 
             #print(f"Copied: {consume_o}")
+            self.consume_each(consume_o)
             return consume_o
 
         # -------------------------------------------------------
