@@ -26,7 +26,7 @@ class packet_detect(gr.basic_block):
         self.plateau_count = 0
         self.is_searching = 1  # 1: SEARCH, 0: COPY
         self.num_copy = 0
-        self.MIN_GAP = 
+        # self.MIN_GAP = 
         self.MAX_SAMPLES = 2000
 
     def forecast(self, noutput_items, ninputs):
