@@ -56,12 +56,17 @@ class ble_mac_decode(gr.basic_block):
             return False
 
         acc_addr_idx = frame_start_idx + 8
-        print(f"Access Address: {bit_ary[acc_addr_idx:acc_addr_idx+self.ACC_ADDR_LEN]}")
+        #print(f"Access Address: {bit_ary[acc_addr_idx:acc_addr_idx+self.ACC_ADDR_LEN]}")
+        self.message_port_pub(pmt.string_to_symbol("mac out"), pmt.intern("test"))
 
         pass
 
     def general_work(self, input_items, output_items):
         in0 = input_items[0]
         self.parse_demod_gmsk(in0)
+
+        print(f"{len(in0)}, {type(len(in0))}")
+        self.consume(0, len(in0))
+
         return False
 

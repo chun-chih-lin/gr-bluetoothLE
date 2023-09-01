@@ -124,10 +124,10 @@ class ble_rf_sig_gen(gr.basic_block):
     # ==========================================================
     # BLE packet transmission sample generation
     def get_preamble(self):
-        return np.array([0, 1, 0, 1, 0, 1, 0, 1], dtype=int)
+        return [0, 1, 0, 1, 0, 1, 0, 1]
 
     def get_access_address(self):
-        return np.array([0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1], dtype=int)
+        return [0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1]
 
     def generate_phy_frame(self, preamble_bits, access_addr_bits, pdu_bits):
         return preamble_bits + access_addr_bits + pdu_bits
