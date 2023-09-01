@@ -44,7 +44,7 @@ class packet_detect(gr.basic_block):
 
         # -------------------------------------------------------
         # Iterate through all the input to find the starting point that longer than min_plateau
-        if not self.is_searching:
+        if self.is_searching:
             # SEARCH state
             consume_i = 0
             for i in range(ninput_items):
@@ -90,7 +90,7 @@ class packet_detect(gr.basic_block):
                 pass
 
             if self.num_copy == self.MAX_SAMPLES:
-                self.is_searching = 0
+                self.is_searching = 1
 
             #print(f"Copied: {consume_o}")
             self.consume_each(consume_o)
