@@ -26,8 +26,8 @@ class packet_detect(gr.basic_block):
         self.plateau_count = 0
         self.is_searching = 1  # 1: SEARCH, 0: COPY
         self.num_copy = 0
-        # self.MIN_GAP = 
-        self.MAX_SAMPLES = 2000
+        self.MIN_GAP = 200
+        self.MAX_SAMPLES = 15000
 
     def forecast(self, noutput_items, ninputs):
         ninput_items_required = [noutput_items] * ninputs
@@ -73,13 +73,13 @@ class packet_detect(gr.basic_block):
                 if in_cor[consume_o] > self.threshold:
                     if self.plateau_count < self.min_plateau:
                         self.plateau_count += 1
-                    # elif self.num_copy > self.MIN_GAP:
-                    #     # Reset the plateau
-                    #     self.plateau_count = 0
-                    #     # Reset the number of copy
-                    #     self.num_copy = 0
-                    #     print("Find Something!")
-                    #     break
+                    elif self.num_copy > self.MIN_GAP:
+                        # Reset the plateau
+                        self.plateau_count = 0
+                        # Reset the number of copy
+                        self.num_copy = 0
+                        # print("Find Something!")
+                        break
                 else:
                     # Reset the plateau
                     self.plateau_count = 0
@@ -100,5 +100,6 @@ class packet_detect(gr.basic_block):
         # output_items[0][:noutput_items] = input_items[0][:noutput_items]
         # self.consume_each(noutput_items)
         # It must have some error to here
+        print("Unknown Error Happened!!!")
         return 0
 
