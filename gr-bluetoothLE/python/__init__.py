@@ -41,9 +41,10 @@ except module_not_found_error:
 # import any pure python here
 from .ble_rf_sig_gen import ble_rf_sig_gen
 from .test_tx_gen import test_tx_gen
-from .fix_tx_source import fix_tx_source
+
 from .char_sink import char_sink
 from .ble_mac_decode import ble_mac_decode
 from .packet_detect import packet_detect
 from .going_through import going_through
+from .ble_sync import ble_sync
 #

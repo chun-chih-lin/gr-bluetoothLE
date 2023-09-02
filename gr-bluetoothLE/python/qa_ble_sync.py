@@ -8,9 +8,9 @@
 
 from gnuradio import gr, gr_unittest
 # from gnuradio import blocks
-from fix_tx_source import fix_tx_source
+from ble_sync import ble_sync
 
-class qa_fix_tx_source(gr_unittest.TestCase):
+class qa_ble_sync(gr_unittest.TestCase):
 
     def setUp(self):
         self.tb = gr.top_block()
@@ -20,7 +20,7 @@ class qa_fix_tx_source(gr_unittest.TestCase):
 
     def test_instance(self):
         # FIXME: Test will fail until you pass sensible arguments to the constructor
-        instance = fix_tx_source()
+        instance = ble_sync()
 
     def test_001_descriptive_test_name(self):
         # set up fg
@@ -29,4 +29,4 @@ class qa_fix_tx_source(gr_unittest.TestCase):
 
 
 if __name__ == '__main__':
-    gr_unittest.run(qa_fix_tx_source)
+    gr_unittest.run(qa_ble_sync)
