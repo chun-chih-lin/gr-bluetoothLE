@@ -45,4 +45,5 @@ from .fix_tx_source import fix_tx_source
 from .char_sink import char_sink
 from .ble_mac_decode import ble_mac_decode
 from .packet_detect import packet_detect
+from .going_through import going_through
 #

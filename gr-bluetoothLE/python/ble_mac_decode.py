@@ -55,14 +55,19 @@ class ble_mac_decode(gr.basic_block):
         return int(self.bits_ary_to_dec(pdu_length))
 
     def bit2hex(self, bits):
-        print(f"bits: {bits}")
-        bits = bits[::-1]
-        bit_1 = ''.join(map(str, bits[0:4]))
-        bit_2 = ''.join(map(str, bits[4:8]))
-
-        hex_1 = format(int(bit_1, 2), 'x')
-        hex_2 = format(int(bit_2, 2), 'x')
-        return hex_1 + hex_2
+        try:
+            # print(f"bits: {bits}")
+            bits = bits[::-1]
+            bit_1 = ''.join(map(str, bits[0:4]))
+            bit_2 = ''.join(map(str, bits[4:8]))
+    
+            hex_1 = format(int(bit_1, 2), 'x')
+            hex_2 = format(int(bit_2, 2), 'x')
+            return hex_1 + hex_2
+        except Exception as exp:
+            print(f"[bit2hex] {exp}")
+            print(f"[bit2hex Error] bits: {bits}")
+            return ""
 
     def pdu_to_hex(self, bits):
         _len = len(bits)
@@ -98,7 +103,7 @@ class ble_mac_decode(gr.basic_block):
         pdu_length = self.get_pdu_length(phy_bits[header_idx:header_idx+16])
         ttl_pdu = phy_bits[msg_start_idx:msg_start_idx+pdu_length*8]
         adv_addr, msg_str = self.pdu_to_hex(ttl_pdu)
-        print(f"adv_addr: {adv_addr}, msg_str: {msg_str}")
+        # print(f"adv_addr: {adv_addr}, msg_str: {msg_str}")
         self.message_port_pub(pmt.string_to_symbol("mac out"), pmt.intern("test"))
         pass
 

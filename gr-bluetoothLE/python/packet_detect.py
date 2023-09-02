@@ -29,9 +29,13 @@ class packet_detect(gr.basic_block):
         self.MIN_GAP = 200
         self.MAX_SAMPLES = 15000
 
+        self.debug_init = 1
+    
+    
     def forecast(self, noutput_items, ninputs):
         ninput_items_required = [noutput_items] * ninputs
         return ninput_items_required
+    
 
     def general_work(self, input_items, output_items):
         # For this sample code, the general block is made to behave like a sync block
@@ -42,12 +46,17 @@ class packet_detect(gr.basic_block):
         ninput_items = min([len(items) for items in input_items])
         noutput_items = min(len(output_items[0]), ninput_items)
 
+        if self.debug_init:
+            print(f"ninput_items: {ninput_items}/{len(in0)}, {len(in_cor)}, noutput_items: {noutput_items}")
+            self.debug_init = 0
+
+
         # -------------------------------------------------------
         # Iterate through all the input to find the starting point that longer than min_plateau
         if self.is_searching:
             # SEARCH state
             consume_i = 0
-            for i in range(ninput_items):
+            for i in range(min(ninput_items, noutput_items)):
                 consume_i = i
                 if in_cor[i] > self.threshold:
                     if self.plateau_count < self.min_plateau:
