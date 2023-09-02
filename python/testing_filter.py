@@ -1,0 +1,73 @@
+import numpy as np
+from scipy import special
+from scipy import signal
+import scipy.signal
+import matplotlib.pyplot as plt
+
+# -----------------------------------
+def get_preamble():
+	return [0, 1, 0, 1, 0, 1, 0, 1]
+
+def get_access_address():
+	return [0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1]
+
+def get_gaussian_filter(bandwidthBitPeriodProduct=0.5, samplePerSymbol=8):
+	time_stamp = np.arange(-1, 1+1/samplePerSymbol, 1/samplePerSymbol)
+	alpha = 2*np.pi*bandwidthBitPeriodProduct/np.sqrt(np.log(2))
+	gauss_filter = np.array([qfunc(alpha*(2*t - bandwidthBitPeriodProduct)) - qfunc(alpha*(2*t + bandwidthBitPeriodProduct)) for t in time_stamp])
+	K = np.pi/2/np.sum(gauss_filter)/(2*bandwidthBitPeriodProduct)
+	return gauss_filter*K
+
+def bit_to_nrz(bits):
+	return np.array([1 if b > 0 else -1 for b in bits])
+
+def upsample_bits(bits, upsample_v=16):
+	upsampled_bits = np.zeros((bits.shape[0]*upsample_v, ))
+	for i, v in enumerate(bits):
+		upsampled_bits[i*upsample_v] = v
+	return upsampled_bits
+
+# -----------------------------------
+# Modulation
+def GMSK_Mod(bitArray, sps=8, modIndex=17, pulseLen=1):
+	gauss_filter = get_gaussian_filter(bandwidthBitPeriodProduct=0.5, samplePerSymbol=8)
+	nrz_bits = bit_to_nrz(bitArray)
+
+	odd_bits = upsample_bits(nrz_bits[0::2], upsample_v=sps*2)
+	even_bits = upsample_bits(nrz_bits[1::2], upsample_v=sps*2)
+
+	g_filter_odd = np.concatenate((signal.convolve(gauss_filter, odd_bits), np.zeros((sps, ))))
+	g_filter_even = np.concatenate((np.zeros((sps, )), signal.convolve(gauss_filter, even_bits)))
+
+	b_t = g_filter_odd + g_filter_even
+	c_t = np.array([np.sum(b_t[i:]) for i, v in enumerate(b_t)])
+
+	i_sig = [np.cos(s) for s in c_t]
+	q_sig = [-np.sin(s) for s in c_t]
+
+	return np.array([x+1j*y for x, y in zip(i_sig, q_sig)]), i_sig, q_sig
+	
+def qfunc(x):
+	return 0.5-0.5*special.erf(x/np.sqrt(2))
+
+# -----------------------------------
+
+def 
+
+# -----------------------------------
+
+def main():
+	preamble_bits = get_preamble()
+	access_addr_bits = get_access_address()
+	waveform, i_v, q_v = GMSK_Mod(preamble_bits + access_addr_bits)
+	print(f"{waveform.shape}")
+
+	y_lfilter = scipy.signal.lfilter(np.conjugate(waveform[::-1]), 1, waveform)
+
+	plt.plot(y_lfilter.real)
+	plt.plot(y_lfilter.imag)
+	plt.show()
+	pass
+
+if __name__ == '__main__':
+	main()
