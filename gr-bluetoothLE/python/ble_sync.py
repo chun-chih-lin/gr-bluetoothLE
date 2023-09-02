@@ -104,7 +104,8 @@ class ble_sync(gr.basic_block):
         return 0.5-0.5*special.erf(x/np.sqrt(2))
 
     # -----------------------------------
-
+    def remove_dc(self, x):
+        return x - np.mean(x)
 
     # ==========================================================
     def forecast(self, noutput_items, ninputs):
@@ -116,7 +117,7 @@ class ble_sync(gr.basic_block):
         ninput_items = min([len(items) for items in input_items])
         noutput_items = min(len(output_items[0]), ninput_items)
 
-        in0 = input_items[0]
+        in0 = self.remove_dc(input_items[0])
         out = output_items[0]
 
         i = 0
