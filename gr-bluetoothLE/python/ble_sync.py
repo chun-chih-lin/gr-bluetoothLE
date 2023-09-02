@@ -129,15 +129,16 @@ class ble_sync(gr.basic_block):
             # Searching for the start of the packet
 
             y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0)
-            y_lfilter_abs = np.abs(y_lfilter)
-            for time_offset, filter_v in enumerate(y_lfilter_abs):
-                if filter_v > self.threshold:
-                    self.is_searching = 0
-                    break
-                i += 1
-            if i < 1500:
-                self.init_debug = 0
-                print(f"i: {i}")
+            i = 1500
+            # y_lfilter_abs = np.abs(y_lfilter)
+            # for time_offset, filter_v in enumerate(y_lfilter_abs):
+            #     if filter_v > self.threshold:
+            #         self.is_searching = 0
+            #         break
+            #     i += 1
+            # if i < 1500:
+            #     self.init_debug = 0
+            #     print(f"i: {i}")
         else:
             # Got the start of the packet, copy the rest as output.
             while i < ninput_items and o < noutput_items:
