@@ -61,7 +61,12 @@ def main():
 	print(f"{waveform.shape}")
 
 	y_lfilter = signal.lfilter(np.conjugate(waveform[::-1]), 1, waveform)
+	y_lfilter_abs = np.abs(y_lfilter)
 
+	threahold = 300
+	
+
+	plt.plot(y_lfilter_abs)
 	plt.plot(y_lfilter.real)
 	plt.plot(y_lfilter.imag)
 	plt.show()

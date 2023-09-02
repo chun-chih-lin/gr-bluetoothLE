@@ -18,13 +18,14 @@ class ble_sync(gr.basic_block):
     """
     docstring for block ble_sync
     """
-    def __init__(self, sps):
+    def __init__(self, sps, threshold):
         gr.basic_block.__init__(self,
             name="ble_sync",
             in_sig=[numpy.complex64],
             out_sig=[numpy.complex64])
 
         self.sps = sps
+        self.threshold = threshold
 
         # Initialization
         self.POLY_INIT = 0x555555
@@ -39,7 +40,9 @@ class ble_sync(gr.basic_block):
         self.ACC_ADDR = self.get_access_address()
         self.G_FILTER = self.get_gaussian_filter(samplePerSymbol=self.sps)
 
-        self.REF_PREAMBLE = self.GMSK_Mod(self.PREAMBLE + self.ACC_ADDR)
+        self.PREAMBLE_WAVE = self.GMSK_Mod(self.PREAMBLE + self.ACC_ADDR)
+        self.REF_PREAMBLE_WAVE = np.conjugate(self.PREAMBLE_WAVE[::-1])
+        self.is_searching = 1  # 1: SEARCH, 0: COPY
 
     # ==========================================================
     # BLE packet transmission sample generation
@@ -88,7 +91,7 @@ class ble_sync(gr.basic_block):
 
     # -----------------------------------
 
-    
+
     # ==========================================================
     def forecast(self, noutput_items, ninputs):
         ninput_items_required = [noutput_items] * ninputs
@@ -99,11 +102,27 @@ class ble_sync(gr.basic_block):
         ninput_items = min([len(items) for items in input_items])
         noutput_items = min(len(output_items[0]), ninput_items)
 
+        in0 = input_items[0]
+        out = output_items[0]
 
+        if self.is_searching:
+            # Searching for the start of the packet.
+            if ninput_items-self.REF_PREAMBLE_WAVE > 0:
+                y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0[:ninput_items-self.REF_PREAMBLE_WAVE])
+                y_lfilter_abs = np.abs(y_lfilter)
+                for time_offset in y_lfilter_abs:
+                    if time_offset > self.threshold:
+                        self.is_searching = 0
+                        self.consume(time_offset)
+                self.consume(ninput_items-self.REF_PREAMBLE_WAVE)
+            return 0
+        else:
+            # Got the start of the packet, copy the rest as output.
+            packet_sample = 1500
+            out[:packet_sample] = in0[:packet_sample]
+            self.is_searching = 1
 
-
-
-        output_items[0][:noutput_items] = input_items[0][:noutput_items]
-        self.consume_each(noutput_items)
-        return noutput_items
+            self.consume(packet_sample)
+            return packet_sample
+        return 0
 

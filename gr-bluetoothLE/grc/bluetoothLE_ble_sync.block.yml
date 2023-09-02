@@ -4,7 +4,7 @@ category: '[bluetoothLE]'
 
 templates:
   imports: import bluetoothLE
-  make: bluetoothLE.ble_sync(${sps})
+  make: bluetoothLE.ble_sync(${sps}, ${threshold})
 
 #  Make one 'parameters' list entry for every parameter you want settable from the GUI.
 #     Keys include:
@@ -17,9 +17,9 @@ parameters:
   label: SamplePerSymbol
   dtype: string
   default: '8'
-#- id: ...
-#  label: ...
-#  dtype: ...
+- id: threshold
+  label: Threshold
+  dtype: '300'
 
 #  Make one 'inputs' list entry per input and one 'outputs' list entry per output.
 #  Keys include:
