@@ -26,7 +26,6 @@ class ble_sync(gr.basic_block):
 
         self.sps = sps
         self.threshold = threshold
-        self.old_threshold = self.threshold
 
         # Initialization
         self.POLY_INIT = 0x555555
@@ -51,9 +50,13 @@ class ble_sync(gr.basic_block):
 
     def set_threshold(self, threshold):
         try:
-            self.threshold = int(threshold)
+            if pmt.is_pair(threshold):
+                new_threshold = pmt.cdr(threshold)
+            else:
+                return
+            self.threshold = int(pmt.to_python(new_threshold))
         except Exception as exp:
-            print("The input can't be set to threshold")
+            print(f"The input can't be set to threshold. {exp}")
 
     # ==========================================================
     # BLE packet transmission sample generation
@@ -116,34 +119,30 @@ class ble_sync(gr.basic_block):
         in0 = input_items[0]
         out = output_items[0]
 
-        if self.threshold != self.old_threshold: 
-            print(f"{self.threshold}")
-            self.old_threshold = self.threshold
-
         if self.is_searching:
-            # Searching for the start of the packet.
-            if ninput_items-self.LEN_PREAMBLE_WAVE > 0:
-                y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0[:ninput_items-self.LEN_PREAMBLE_WAVE])
+            # Searching for the start of the packet
+            searching_len = ninput_items - self.LEN_PREAMBLE_WAVE
+            if searching_len >= 0:
+                y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0)
                 y_lfilter_abs = np.abs(y_lfilter)
                 for time_offset, filter_v in enumerate(y_lfilter_abs):
                     if filter_v > self.threshold:
                         self.is_searching = 0
-                        self.consume(0, time_offset)
-                        break
-                self.consume(0, ninput_items-self.LEN_PREAMBLE_WAVE)
+                        self.consume(0, time_offset+1)
+                        return 0
+                self.consume(0, len(in0))
             else:
-                self.consume(0, 200)
-
+                self.consume(0, ninput_items)
             return 0
         else:
             # Got the start of the packet, copy the rest as output.
-            packet_sample = min([len(in0), 1500, len(out)])
+            packet_sample = min([noutput_items, 1500])
         
             out[:packet_sample] = in0[:packet_sample]
             self.is_searching = 1
 
-
             self.consume(0, packet_sample)
             return packet_sample
+        print("ERROR Should not be here!!!")
         return 0
 
