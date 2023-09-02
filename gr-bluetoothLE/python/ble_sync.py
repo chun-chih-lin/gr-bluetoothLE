@@ -85,7 +85,7 @@ class ble_sync(gr.basic_block):
 
         i_sig = [np.cos(s) for s in c_t]
         q_sig = [-np.sin(s) for s in c_t]
-        return np.array([x+1j*y for x, y in zip(i_sig, q_sig)]), i_sig, q_sig
+        return np.array([x+1j*y for x, y in zip(i_sig, q_sig)])
         
     def qfunc(self, x):
         return 0.5-0.5*special.erf(x/np.sqrt(2))
@@ -109,15 +109,13 @@ class ble_sync(gr.basic_block):
         if self.is_searching:
             # Searching for the start of the packet.
             if ninput_items-self.LEN_PREAMBLE_WAVE > 0:
-                print(f"Preamble shape: {self.REF_PREAMBLE_WAVE.shape}")
-                print(f"in0 shape: {in0.shape}")
                 y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0[:ninput_items-self.LEN_PREAMBLE_WAVE])
                 y_lfilter_abs = np.abs(y_lfilter)
                 for time_offset in y_lfilter_abs:
                     if time_offset > self.threshold:
                         self.is_searching = 0
                         self.consume(time_offset)
-                self.consume(ninput_items-self.REF_PREAMBLE_WAVE)
+                self.consume(ninput_items-self.LEN_PREAMBLE_WAVE)
             return 0
         else:
             # Got the start of the packet, copy the rest as output.
