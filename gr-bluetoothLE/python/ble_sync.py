@@ -45,6 +45,15 @@ class ble_sync(gr.basic_block):
         self.LEN_PREAMBLE_WAVE = len(self.REF_PREAMBLE_WAVE)
         self.is_searching = 1  # 1: SEARCH, 0: COPY
 
+        self.message_port_register_in(pmt.string_to_symbol("threshold"))
+        self.set_msg_handler(pmt.string_to_symbol("threshold"), self.set_threshold)
+
+    def set_threshold(self, threshold):
+        try:
+            self.threshold = int(threshold)
+        except Exception as exp:
+            print("The input can't be set to threshold")
+
     # ==========================================================
     # BLE packet transmission sample generation
     def get_preamble(self):
