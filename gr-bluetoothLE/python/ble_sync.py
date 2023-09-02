@@ -45,6 +45,8 @@ class ble_sync(gr.basic_block):
         self.LEN_PREAMBLE_WAVE = len(self.REF_PREAMBLE_WAVE)
         self.is_searching = 1  # 1: SEARCH, 0: COPY
 
+        self.init_debug = 1
+
         self.message_port_register_in(pmt.string_to_symbol("threshold"))
         self.set_msg_handler(pmt.string_to_symbol("threshold"), self.set_threshold)
 
@@ -125,15 +127,17 @@ class ble_sync(gr.basic_block):
 
         if self.is_searching:
             # Searching for the start of the packet
-            i = 1500
 
-            # y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0)
-            # y_lfilter_abs = np.abs(y_lfilter)
-            # for time_offset, filter_v in enumerate(y_lfilter_abs):
-            #     if filter_v > self.threshold:
-            #         self.is_searching = 0
-            #         break
-            #     i += 1
+            y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0)
+            y_lfilter_abs = np.abs(y_lfilter)
+            for time_offset, filter_v in enumerate(y_lfilter_abs):
+                if filter_v > self.threshold:
+                    self.is_searching = 0
+                    break
+                i += 1
+            if self.init_debug:
+                self.init_debug = 0
+                print(f"i: {i}")
         else:
             # Got the start of the packet, copy the rest as output.
             while i < ninput_items and o < noutput_items:
