@@ -21,8 +21,8 @@ class ble_sync(gr.basic_block):
     def __init__(self, sps, threshold):
         gr.basic_block.__init__(self,
             name="ble_sync",
-            in_sig=[(np.complex64, 4096)],
-            out_sig=[(np.complex64, 4096)])
+            in_sig=[np.complex64],
+            out_sig=[np.complex64])
 
         self.sps = sps
         self.threshold = threshold
