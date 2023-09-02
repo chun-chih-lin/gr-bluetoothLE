@@ -70,10 +70,27 @@ def main():
 	threahold = 300
 
 
-	plt.plot(y_lfilter_abs)
-	plt.plot(y_lfilter.real)
-	plt.plot(y_lfilter.imag)
-	plt.show()
+	# plt.plot(y_lfilter_abs)
+	# plt.plot(y_lfilter.real)
+	# plt.plot(y_lfilter.imag)
+	# plt.show()
+
+	searching_flag = 1
+	while True:
+		if searching_flag:
+			print("Searching")
+			for k in range(50):
+				if k > 10:
+					searching_flag = 0
+					print(f"{k}, end of searching.")
+					break
+			if searching_flag:
+				print("Shoudn't be here")
+		else:
+			searching_flag = 1
+			print("Searched")
+			return
+		pass
 	pass
 
 if __name__ == '__main__':

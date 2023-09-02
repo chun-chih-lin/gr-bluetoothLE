@@ -131,10 +131,11 @@ class ble_sync(gr.basic_block):
                         consume_i += (time_offset + 1)
                         break
                 # Not detect anything
-                consume_i += len(in0)
+                if self.is_searching:
+                    consume_i += len(in0)
             else:
                 # Got the start of the packet, copy the rest as output.
-                packet_sample = len(in0[consume_i:])
+                packet_sample = min(len(in0[consume_i:]), len(out))
             
                 out[:packet_sample] = in0[consume_i:]
                 consume_i += packet_sample
