@@ -37,7 +37,8 @@ GR_PYTHON_INSTALL(
     fix_tx_source.py
     char_sink.py
     ble_mac_decode.py
-    packet_detect.py DESTINATION ${GR_PYTHON_DIR}/bluetoothLE
+    packet_detect.py
+    going_through.py DESTINATION ${GR_PYTHON_DIR}/bluetoothLE
 )
 
 ########################################################################
@@ -53,3 +54,4 @@ GR_ADD_TEST(qa_fix_tx_source ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa
 GR_ADD_TEST(qa_char_sink ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_char_sink.py)
 GR_ADD_TEST(qa_ble_mac_decode ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_ble_mac_decode.py)
 GR_ADD_TEST(qa_packet_detect ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_packet_detect.py)
+GR_ADD_TEST(qa_going_through ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_going_through.py)
