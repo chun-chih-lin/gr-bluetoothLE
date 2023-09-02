@@ -122,7 +122,8 @@ class ble_sync(gr.basic_block):
         i = 0
         o = 0
 
-        if self.is_searching:
+        # if self.is_searching:
+        if False:
             # Searching for the start of the packet
             y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0)
             y_lfilter_abs = np.abs(y_lfilter)
