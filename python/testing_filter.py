@@ -57,14 +57,18 @@ def qfunc(x):
 def main():
 	preamble_bits = get_preamble()
 	access_addr_bits = get_access_address()
-	waveform, i_v, q_v = GMSK_Mod(preamble_bits + access_addr_bits)
-	print(f"{waveform.shape}")
+	preamble_wave, i_v, q_v = GMSK_Mod(preamble_bits + access_addr_bits)
+	print(f"{preamble_wave.shape}")
 
-	y_lfilter = signal.lfilter(np.conjugate(waveform[::-1]), 1, waveform)
+	ref_preamble_wave = np.conjugate(preamble_wave[::-1])
+	print(f"{preamble_wave.shape = }")
+	print(f"{ref_preamble_wave.shape = }")
+	y_lfilter = signal.lfilter(ref_preamble_wave, 1, preamble_wave)
+	print(f"{y_lfilter.shape = }")
 	y_lfilter_abs = np.abs(y_lfilter)
 
 	threahold = 300
-	
+
 
 	plt.plot(y_lfilter_abs)
 	plt.plot(y_lfilter.real)
