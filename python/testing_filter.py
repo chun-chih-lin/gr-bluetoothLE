@@ -1,7 +1,7 @@
 import numpy as np
 from scipy import special
 from scipy import signal
-import scipy.signal
+# import scipy.signal
 import matplotlib.pyplot as plt
 
 # -----------------------------------
@@ -52,8 +52,6 @@ def qfunc(x):
 
 # -----------------------------------
 
-def 
-
 # -----------------------------------
 
 def main():
@@ -62,7 +60,7 @@ def main():
 	waveform, i_v, q_v = GMSK_Mod(preamble_bits + access_addr_bits)
 	print(f"{waveform.shape}")
 
-	y_lfilter = scipy.signal.lfilter(np.conjugate(waveform[::-1]), 1, waveform)
+	y_lfilter = signal.lfilter(np.conjugate(waveform[::-1]), 1, waveform)
 
 	plt.plot(y_lfilter.real)
 	plt.plot(y_lfilter.imag)

@@ -7,25 +7,90 @@
 #
 
 
-import numpy
+import numpy as np
 from gnuradio import gr
+import scipy
+from scipy import special
+from scipy import signal
+import pmt
 
 class ble_sync(gr.basic_block):
     """
     docstring for block ble_sync
     """
-    def __init__(self):
+    def __init__(self, sps):
         gr.basic_block.__init__(self,
             name="ble_sync",
-            in_sig=[<+numpy.float32+>, ],
-            out_sig=[<+numpy.float32+>, ])
+            in_sig=[numpy.complex64],
+            out_sig=[numpy.complex64])
 
+        self.sps = sps
+
+        # Initialization
+        self.POLY_INIT = 0x555555
+        self.CRC_LEN = 24
+        self.POLY_IDX = [1, 3, 4, 6, 9, 10]
+
+        self.TX_ADDR = '1'
+        self.RX_ADDR = '0'
+        self.PDU_TYPE_CODE = '0000'
+
+        self.PREAMBLE = self.get_preamble()
+        self.ACC_ADDR = self.get_access_address()
+        self.G_FILTER = self.get_gaussian_filter(samplePerSymbol=self.sps)
+
+        self.REF_PREAMBLE = self.GMSK_Mod(self.PREAMBLE + self.ACC_ADDR)
+
+    # ==========================================================
+    # BLE packet transmission sample generation
+    def get_preamble(self):
+        return [0, 1, 0, 1, 0, 1, 0, 1]
+
+    def get_access_address(self):
+        return [0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1]
+
+    def bit_to_nrz(self, bits):
+        return np.array([1 if b > 0 else -1 for b in bits])
+
+    def upsample_bits(self, bits, upsample_v=16):
+        upsampled_bits = np.zeros((bits.shape[0]*upsample_v, ))
+        for i, v in enumerate(bits):
+            upsampled_bits[i*upsample_v] = v
+        return upsampled_bits
+
+    def get_gaussian_filter(self, bandwidthBitPeriodProduct=0.5, samplePerSymbol=8):
+        time_stamp = np.arange(-1, 1+1/samplePerSymbol, 1/samplePerSymbol)
+        alpha = 2*np.pi*bandwidthBitPeriodProduct/np.sqrt(np.log(2))
+        gauss_filter = np.array([self.qfunc(alpha*(2*t - bandwidthBitPeriodProduct)) - self.qfunc(alpha*(2*t + bandwidthBitPeriodProduct)) for t in time_stamp])
+        K = np.pi/2/np.sum(gauss_filter)/(2*bandwidthBitPeriodProduct)
+        return gauss_filter*K
+
+    # -----------------------------------
+    # Modulation
+    def GMSK_Mod(self, bitArray, sps=8, modIndex=17, pulseLen=1):
+        nrz_bits = self.bit_to_nrz(bitArray)
+
+        odd_bits = self.upsample_bits(nrz_bits[0::2], upsample_v=sps*2)
+        even_bits = self.upsample_bits(nrz_bits[1::2], upsample_v=sps*2)
+
+        g_filter_odd = np.concatenate((signal.convolve(self.G_FILTER, odd_bits), np.zeros((sps, ))))
+        g_filter_even = np.concatenate((np.zeros((sps, )), signal.convolve(self.G_FILTER, even_bits)))
+
+        b_t = g_filter_odd + g_filter_even
+        c_t = np.array([np.sum(b_t[i:]) for i, v in enumerate(b_t)])
+
+        i_sig = [np.cos(s) for s in c_t]
+        q_sig = [-np.sin(s) for s in c_t]
+        return np.array([x+1j*y for x, y in zip(i_sig, q_sig)]), i_sig, q_sig
+        
+    def qfunc(self, x):
+        return 0.5-0.5*special.erf(x/np.sqrt(2))
+
+    # -----------------------------------
+
+    
+    # ==========================================================
     def forecast(self, noutput_items, ninputs):
-        # ninputs is the number of input connections
-        # setup size of input_items[i] for work call
-        # the required number of input items is returned
-        #   in a list where each element represents the
-        #   number of required items for each input
         ninput_items_required = [noutput_items] * ninputs
         return ninput_items_required
 
@@ -33,6 +98,11 @@ class ble_sync(gr.basic_block):
         # For this sample code, the general block is made to behave like a sync block
         ninput_items = min([len(items) for items in input_items])
         noutput_items = min(len(output_items[0]), ninput_items)
+
+
+
+
+
         output_items[0][:noutput_items] = input_items[0][:noutput_items]
         self.consume_each(noutput_items)
         return noutput_items
