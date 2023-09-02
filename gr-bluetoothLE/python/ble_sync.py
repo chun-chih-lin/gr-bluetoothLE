@@ -21,8 +21,8 @@ class ble_sync(gr.basic_block):
     def __init__(self, sps, threshold):
         gr.basic_block.__init__(self,
             name="ble_sync",
-            in_sig=[numpy.complex64],
-            out_sig=[numpy.complex64])
+            in_sig=[np.complex64],
+            out_sig=[np.complex64])
 
         self.sps = sps
         self.threshold = threshold
@@ -42,6 +42,7 @@ class ble_sync(gr.basic_block):
 
         self.PREAMBLE_WAVE = self.GMSK_Mod(self.PREAMBLE + self.ACC_ADDR)
         self.REF_PREAMBLE_WAVE = np.conjugate(self.PREAMBLE_WAVE[::-1])
+        self.LEN_PREAMBLE_WAVE = len(self.REF_PREAMBLE_WAVE)
         self.is_searching = 1  # 1: SEARCH, 0: COPY
 
     # ==========================================================
@@ -107,8 +108,10 @@ class ble_sync(gr.basic_block):
 
         if self.is_searching:
             # Searching for the start of the packet.
-            if ninput_items-self.REF_PREAMBLE_WAVE > 0:
-                y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0[:ninput_items-self.REF_PREAMBLE_WAVE])
+            if ninput_items-self.LEN_PREAMBLE_WAVE > 0:
+                print(f"Preamble shape: {self.REF_PREAMBLE_WAVE.shape}")
+                print(f"in0 shape: {in0.shape}")
+                y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0[:ninput_items-self.LEN_PREAMBLE_WAVE])
                 y_lfilter_abs = np.abs(y_lfilter)
                 for time_offset in y_lfilter_abs:
                     if time_offset > self.threshold:

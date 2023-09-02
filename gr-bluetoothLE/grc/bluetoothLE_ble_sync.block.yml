@@ -1,5 +1,5 @@
 id: bluetoothLE_ble_sync
-label: ble_sync
+label: BLE Sync
 category: '[bluetoothLE]'
 
 templates:
@@ -15,11 +15,13 @@ templates:
 parameters:
 - id: sps
   label: SamplePerSymbol
-  dtype: string
+  dtype: float
   default: '8'
+
 - id: threshold
   label: Threshold
-  dtype: '300'
+  dtype: float
+  default: '300'
 
 #  Make one 'inputs' list entry per input and one 'outputs' list entry per output.
 #  Keys include:
