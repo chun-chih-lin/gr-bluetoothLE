@@ -119,32 +119,27 @@ class ble_sync(gr.basic_block):
         in0 = input_items[0]
         out = output_items[0]
 
-        consume_i = 0
-        packet_sample = 0
-        while consume_i < ninput_items and consume_i < noutput_items:
-            if self.is_searching:
-                y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0)
-                y_lfilter_abs = np.abs(y_lfilter)
-                for time_offset, filter_v in enumerate(y_lfilter_abs):
-                    if filter_v > self.threshold:
-                        self.is_searching = 0
-                        consume_i += (time_offset + 1)
-                        break
-                # Not detect anything
-                if self.is_searching:
-                    consume_i += len(in0)
-            else:
-                # Got the start of the packet, copy the rest as output.
-                packet_sample = min(len(in0[consume_i:]), len(out))
-                
-                print(f"consume_i: {consume_i}, len(in0): {len(in0)}, len(out): {len(out)}")
-                out[:packet_sample] = in0[consume_i:]
-                consume_i += packet_sample
+        i = 0
+        o = 0
 
-                self.is_searching = 1
-
-        self.consume(0, consume_i)
-        return packet_sample
+        if self.is_searching:
+            # Searching for the start of the packet
+            y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0)
+            y_lfilter_abs = np.abs(y_lfilter)
+            for time_offset, filter_v in enumerate(y_lfilter_abs):
+                if filter_v > self.threshold:
+                    self.is_searching = 0
+                    break
+                i += 1
+        else:
+            # Got the start of the packet, copy the rest as output.
+            while i < ninput_items and o < noutput_items:
+                out[o] = in0[i]
+                i += 1
+                o += 1
+            self.is_searching = 1
+        self.consume(0, i)
+        return o
 
         # if self.is_searching:
         #     # Searching for the start of the packet
@@ -170,7 +165,6 @@ class ble_sync(gr.basic_block):
 
         #     self.consume(0, packet_sample)
         #     return packet_sample
-
         # print("ERROR Should not be here!!!")
         # return 0
 
