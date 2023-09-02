@@ -135,7 +135,7 @@ class ble_sync(gr.basic_block):
                     self.is_searching = 0
                     break
                 i += 1
-            if self.init_debug:
+            if i < 1500:
                 self.init_debug = 0
                 print(f"i: {i}")
         else:
