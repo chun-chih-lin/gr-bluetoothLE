@@ -120,6 +120,7 @@ class ble_sync(gr.basic_block):
         out = output_items[0]
 
         consume_i = 0
+        packet_sample = 0
         while consume_i < ninput_items and consume_i < noutput_items:
             if self.is_searching:
                 y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0)
