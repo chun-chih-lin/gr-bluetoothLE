@@ -136,7 +136,8 @@ class ble_sync(gr.basic_block):
             else:
                 # Got the start of the packet, copy the rest as output.
                 packet_sample = min(len(in0[consume_i:]), len(out))
-            
+                
+                print(f"consume_i: {consume_i}, len(in0): {len(in0)}, len(out): {len(out)}")
                 out[:packet_sample] = in0[consume_i:]
                 consume_i += packet_sample
 
