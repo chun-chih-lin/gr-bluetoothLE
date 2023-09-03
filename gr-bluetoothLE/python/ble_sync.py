@@ -166,6 +166,7 @@ class ble_sync(gr.basic_block):
                         return 0
                 self.consume(0, len(in0))
             else:
+                print("Not enough searhing len")
                 self.consume(0, ninput_items)
             return 0
         else:
