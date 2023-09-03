@@ -107,7 +107,7 @@ class ble_sync(gr.basic_block):
 
     # -----------------------------------
     def remove_dc(self, x):
-        return x - np.mean(x)
+        return x - (np.mean(x.real) + 1j*np.mean(x.imag))
 
     def lfilter(self, b_ary, x_ary):
         ret = np.zeros((len(b_ary), ), dtype=complex)

@@ -51,6 +51,9 @@ def qfunc(x):
 	return 0.5-0.5*special.erf(x/np.sqrt(2))
 
 # -----------------------------------
+def remove_dc(x):
+	return x - (np.mean(x.real) + 1j*np.mean(x.imag))
+
 def my_lfilter(b_ary, x_ary):
 	ret = np.zeros((len(b_ary), ), dtype=complex)
 	for k, _ in enumerate(ret):
@@ -67,11 +70,14 @@ def main():
 	ref_preamble_wave = np.conjugate(preamble_wave[::-1])
 	# print(f"{preamble_wave.shape = }")
 	# print(f"{ref_preamble_wave.shape = }")
+	preamble_wave = remove_dc(preamble_wave)
 	y_lfilter = signal.lfilter(ref_preamble_wave, 1, preamble_wave)
 	# print(f"{y_lfilter.shape = }")
 	y_lfilter_abs = np.abs(y_lfilter)
 
 	threahold = 300
+
+
 
 	
 	complex_ary = np.array([1+1j, 2+3j])
