@@ -135,10 +135,7 @@ class ble_sync(gr.basic_block):
             # Searching for the start of the packet
 
             # y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0)
-<<<<<<< HEAD
-=======
             y_lfilter = self.lfilter(self.REF_PREAMBLE_WAVE, in0)
->>>>>>> bc511e3903f021dec003b0177d8a4c7c3d6cbf55
             i = 1500
             # y_lfilter_abs = np.abs(y_lfilter)
             # for time_offset, filter_v in enumerate(y_lfilter_abs):
