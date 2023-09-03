@@ -51,7 +51,11 @@ def qfunc(x):
 	return 0.5-0.5*special.erf(x/np.sqrt(2))
 
 # -----------------------------------
-
+def my_lfilter(b_ary, x_ary):
+	ret = np.zeros((len(b_ary), ), dtype=complex)
+	for k, _ in enumerate(ret):
+		ret[k] = np.sum([b_ary[m]*x_ary[k-m] for m in range(k+1)])
+	return ret
 # -----------------------------------
 
 def main():
@@ -61,10 +65,10 @@ def main():
 	print(f"{preamble_wave.shape}")
 
 	ref_preamble_wave = np.conjugate(preamble_wave[::-1])
-	print(f"{preamble_wave.shape = }")
-	print(f"{ref_preamble_wave.shape = }")
+	# print(f"{preamble_wave.shape = }")
+	# print(f"{ref_preamble_wave.shape = }")
 	y_lfilter = signal.lfilter(ref_preamble_wave, 1, preamble_wave)
-	print(f"{y_lfilter.shape = }")
+	# print(f"{y_lfilter.shape = }")
 	y_lfilter_abs = np.abs(y_lfilter)
 
 	threahold = 300
@@ -72,12 +76,24 @@ def main():
 	
 	complex_ary = np.array([1+1j, 2+3j])
 	complex_ary_mean = np.mean(complex_ary)
-	print(f"{complex_ary = }, {complex_ary_mean = }")
+	# print(f"{complex_ary = }, {complex_ary_mean = }")
 
-	# plt.plot(y_lfilter_abs)
-	# plt.plot(y_lfilter.real)
-	# plt.plot(y_lfilter.imag)
-	# plt.show()
+	
+	# preamble_wave = [1+1j, 2+3j, 1-1j, -5-2j, -1+2j]
+	# preamble_wave = np.array([1+1j, 2+3j, 2+1j])
+	# ref_preamble_wave = np.conjugate(preamble_wave[::-1])
+	# print(f"    {preamble_wave = }")
+	# print(f"{ref_preamble_wave = }")
+	y_lfilter = signal.lfilter(ref_preamble_wave, 1, preamble_wave)
+	my_lfilter_ret = my_lfilter(ref_preamble_wave, preamble_wave)
+
+	# plt.plot(y_lfilter_abs, 'k')
+	plt.plot(y_lfilter.real, 'b-')
+	plt.plot(y_lfilter.imag, 'r-')
+
+	plt.plot(my_lfilter_ret.real, 'b-.', marker='*')
+	plt.plot(my_lfilter_ret.imag, 'r-.', marker='*')
+	plt.show()
 
 	# searching_flag = 1
 	# while True:
