@@ -131,55 +131,52 @@ class ble_sync(gr.basic_block):
         i = 0
         o = 0
 
-        if self.is_searching:
-            # Searching for the start of the packet
-
-            # y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0)
-            y_lfilter = self.lfilter(self.REF_PREAMBLE_WAVE, in0)
-            i = 1500
-            # y_lfilter_abs = np.abs(y_lfilter)
-            # for time_offset, filter_v in enumerate(y_lfilter_abs):
-            #     if filter_v > self.threshold:
-            #         self.is_searching = 0
-            #         break
-            #     i += 1
-            # if i < 1500:
-            #     self.init_debug = 0
-            #     print(f"i: {i}")
-        else:
-            # Got the start of the packet, copy the rest as output.
-            while i < ninput_items and o < noutput_items:
-                out[o] = in0[i]
-                i += 1
-                o += 1
-            self.is_searching = 1
-        self.consume(0, i)
-        return o
-
         # if self.is_searching:
         #     # Searching for the start of the packet
-        #     searching_len = ninput_items - self.LEN_PREAMBLE_WAVE
-        #     if searching_len >= 0:
-        #         y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0)
-        #         y_lfilter_abs = np.abs(y_lfilter)
-        #         for time_offset, filter_v in enumerate(y_lfilter_abs):
-        #             if filter_v > self.threshold:
-        #                 self.is_searching = 0
-        #                 self.consume(0, time_offset+1)
-        #                 return 0
-        #         self.consume(0, len(in0))
-        #     else:
-        #         self.consume(0, ninput_items)
-        #     return 0
+
+        #     # y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0)
+        #     y_lfilter = self.lfilter(self.REF_PREAMBLE_WAVE, in0)
+        #     i = 1500
+        #     y_lfilter_abs = np.abs(y_lfilter)
+        #     for time_offset, filter_v in enumerate(y_lfilter_abs):
+        #         if filter_v > self.threshold:
+        #             self.is_searching = 0
+        #             break
+        #         i += 1
         # else:
         #     # Got the start of the packet, copy the rest as output.
-        #     packet_sample = min([noutput_items, 1500])
-        
-        #     out[:packet_sample] = in0[:packet_sample]
+        #     while i < ninput_items and o < noutput_items:
+        #         out[o] = in0[i]
+        #         i += 1
+        #         o += 1
         #     self.is_searching = 1
+        # self.consume(0, i)
+        # return o
 
-        #     self.consume(0, packet_sample)
-        #     return packet_sample
-        # print("ERROR Should not be here!!!")
-        # return 0
+        if self.is_searching:
+            # Searching for the start of the packet
+            searching_len = ninput_items - self.LEN_PREAMBLE_WAVE
+            if searching_len >= 0:
+                y_lfilter = self.lfilter(self.REF_PREAMBLE_WAVE, in0)
+                y_lfilter_abs = np.abs(y_lfilter)
+                for time_offset, filter_v in enumerate(y_lfilter_abs):
+                    if filter_v > self.threshold:
+                        self.is_searching = 0
+                        self.consume(0, time_offset+1)
+                        return 0
+                self.consume(0, len(in0))
+            else:
+                self.consume(0, ninput_items)
+            return 0
+        else:
+            # Got the start of the packet, copy the rest as output.
+            packet_sample = min([noutput_items, 1500])
+        
+            out[:packet_sample] = in0[:packet_sample]
+            self.is_searching = 1
+
+            self.consume(0, packet_sample)
+            return packet_sample
+        print("ERROR Should not be here!!!")
+        return 0
 
