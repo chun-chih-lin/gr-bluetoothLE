@@ -109,6 +109,12 @@ class ble_sync(gr.basic_block):
     def remove_dc(self, x):
         return x - np.mean(x)
 
+    def lfilter(self, b_ary, x_ary):
+        ret = np.zeros((len(b_ary), ), dtype=complex)
+        for k, _ in enumerate(ret):
+            ret[k] = np.sum([b_ary[m]*x_ary[k-m] for m in range(k+1)])
+        return ret
+
     # ==========================================================
     def forecast(self, noutput_items, ninputs):
         ninput_items_required = [noutput_items] * ninputs
@@ -129,6 +135,10 @@ class ble_sync(gr.basic_block):
             # Searching for the start of the packet
 
             # y_lfilter = signal.lfilter(self.REF_PREAMBLE_WAVE, 1, in0)
+<<<<<<< HEAD
+=======
+            y_lfilter = self.lfilter(self.REF_PREAMBLE_WAVE, in0)
+>>>>>>> bc511e3903f021dec003b0177d8a4c7c3d6cbf55
             i = 1500
             # y_lfilter_abs = np.abs(y_lfilter)
             # for time_offset, filter_v in enumerate(y_lfilter_abs):
