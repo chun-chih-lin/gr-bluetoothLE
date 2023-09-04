@@ -4,6 +4,8 @@ from scipy import signal
 # import scipy.signal
 import matplotlib.pyplot as plt
 
+import time
+
 # -----------------------------------
 def get_preamble():
 	return [0, 1, 0, 1, 0, 1, 0, 1]
@@ -97,12 +99,53 @@ def main():
 	my_lfilter_ret = my_lfilter(ref_preamble_wave, preamble_wave)
 
 	# plt.plot(y_lfilter_abs, 'k')
-	plt.plot(y_lfilter.real, 'b-')
-	plt.plot(y_lfilter.imag, 'r-')
+	# plt.plot(y_lfilter.real, 'b-')
+	# plt.plot(y_lfilter.imag, 'r-')
 
-	plt.plot(my_lfilter_ret.real, 'b-.', marker='*')
-	plt.plot(my_lfilter_ret.imag, 'r-.', marker='*')
-	plt.show()
+	# plt.plot(my_lfilter_ret.real, 'b-.', marker='*')
+	# plt.plot(my_lfilter_ret.imag, 'r-.', marker='*')
+	# plt.show()
+
+	front_rand_ary = np.random.randint(2, size = 20)
+	back_rand_ary = np.random.randint(2, size = 10)
+	np_preamble = np.array(get_preamble())
+	np_access_address = np.array(get_access_address())
+	np_pkt_start = np.concatenate((np_preamble, np_access_address))
+	rand_ary_w_preamble = np.concatenate((np.concatenate((front_rand_ary, np_pkt_start)), back_rand_ary))
+
+	np_convole_time_start = round(time.time()*1000)
+	for i in range(1000):
+		convolve_ret = np.convolve(rand_ary_w_preamble, np_pkt_start[::-1])
+		ret = np.argwhere(convolve_ret == 22)
+	np_convole_time_end = round(time.time()*1000)
+	print(f"np_convole_time: {np_convole_time_end-np_convole_time_start}, {ret = }")
+
+	np_for_time_start = round(time.time()*1000)
+	for i in range(1000):
+		for k, _ in enumerate(rand_ary_w_preamble):
+			if np.array_equal(rand_ary_w_preamble[k:k+40], np_pkt_start):
+				ret = k
+				break
+	np_for_time_end = round(time.time()*1000)
+	print(f"For loop time: {np_for_time_end-np_for_time_start}, {ret = }")
+
+	print(f"{np_pkt_start = }, {np_pkt_start.shape = }, {sum(np_pkt_start) = }")
+	print(f"{rand_ary_w_preamble = }, {rand_ary_w_preamble.shape = }")
+	print(f"{convolve_ret = }, {convolve_ret.shape = }, {np.argmax(convolve_ret)}")
+	print(f"{np.argwhere(convolve_ret == 22)[0][0]}")
+	
+	# np_array_equal_time_start = time.time()
+	# for i in range(1000):
+	# 	ret = np.array_equal(np_preamble, np_preamble)
+	# np_array_equal_time_end = time.time()
+	# print(f"np function time: {np_array_equal_time_end-np_array_equal_time_start} ,{ret = }")
+
+
+	# np_subtract_time_start = time.time()
+	# for i in range(1000):
+	# 	ret = np.sum(np.abs(np_preamble - np_preamble))
+	# np_subtract_time_end = time.time()
+	# print(f"np subtract time: {np_subtract_time_end-np_subtract_time_start}, {ret = }")
 
 	# searching_flag = 1
 	# while True:
