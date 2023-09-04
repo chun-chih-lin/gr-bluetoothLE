@@ -24,6 +24,7 @@ class ble_mac_decode(gr.basic_block):
         
         self.PREAMBLE = self.get_preamble()
         self.ACC_ADDR = self.get_access_address()
+        self.PKT_START = np.concatenate((self.PREAMBLE, self.ACC_ADDR))
         self.ACC_ADDR_LEN = 32
 
         self.message_port_register_out(pmt.string_to_symbol("mac out"))
@@ -93,20 +94,15 @@ class ble_mac_decode(gr.basic_block):
         acc_address_idx = None
         header_idx = None
         phy_bits = list(map(int, phy_bits))
-        for k, _ in enumerate(phy_bits):
-            if k+40 >= len(phy_bits):
-                return
-            elif np.array_equal(phy_bits[k:k+8], self.PREAMBLE) and np.array_equal(phy_bits[k+8:k+40], self.ACC_ADDR):
-                frame_start_idx = k
-                acc_address_idx = frame_start_idx + 8
-                header_idx = acc_address_idx + 32
-                msg_start_idx = header_idx + 16
-                break
 
-        if True:
-            return
-
-        if frame_start_idx is None:
+        convole_ret = np.convolve(phy_bits, self.PKT_START[::-1])
+        find_start = np.argwhere(convole_ret == 22)
+        if len(find_start) > 0:
+            frame_start_idx = find_start[0][0] - 40 + 1
+            acc_address_idx = frame_start_idx + 8
+            header_idx = acc_address_idx + 32
+            msg_start_idx = header_idx + 16
+        else:
             return
 
         # acc_address = phy_bits[acc_address_idx:acc_address_idx+32]
@@ -114,8 +110,8 @@ class ble_mac_decode(gr.basic_block):
         ttl_pdu = phy_bits[msg_start_idx:msg_start_idx+pdu_length*8]
         adv_addr, msg_str = self.pdu_to_hex(ttl_pdu)
         if adv_addr is not None and msg_str is not None:
-            #print(f"preamble: {phy_bits[frame_start_idx:frame_start_idx+8]}")
-            #print(f"access_addr: {phy_bits[acc_address_idx:acc_address_idx+32]}")
+            print(f"preamble: {phy_bits[frame_start_idx:frame_start_idx+8]}")
+            print(f"access_addr: {phy_bits[acc_address_idx:acc_address_idx+32]}")
             print(f"adv_addr: {adv_addr}, msg_str: {msg_str}")
             self.message_port_pub(pmt.string_to_symbol("mac out"), pmt.intern("test"))
         return
