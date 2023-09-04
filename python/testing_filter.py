@@ -6,12 +6,24 @@ import matplotlib.pyplot as plt
 
 import time
 
+from os import system as os_system
+r = os_system('cls')
+if r != 0:
+	os_system('clear')
+
 # -----------------------------------
 def get_preamble():
 	return [0, 1, 0, 1, 0, 1, 0, 1]
 
 def get_access_address():
 	return [0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 1]
+
+def get_temp_pdu():
+	return [1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 
+			0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 
+			1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 
+			1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 
+			1, 0, 1, 0, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1]
 
 def get_gaussian_filter(bandwidthBitPeriodProduct=0.5, samplePerSymbol=8):
 	time_stamp = np.arange(-1, 1+1/samplePerSymbol, 1/samplePerSymbol)
@@ -64,111 +76,136 @@ def my_lfilter(b_ary, x_ary):
 # -----------------------------------
 
 def main():
-	preamble_bits = get_preamble()
-	access_addr_bits = get_access_address()
-	preamble_wave, i_v, q_v = GMSK_Mod(preamble_bits + access_addr_bits)
+	# preamble_bits = get_preamble()
+	# access_addr_bits = get_access_address()
+	# preamble_wave, i_v, q_v = GMSK_Mod(preamble_bits + access_addr_bits)
 
-	ref_preamble_wave = np.conjugate(preamble_wave[::-1])
-	preamble_wave = remove_dc(preamble_wave)
-	y_lfilter = signal.lfilter(ref_preamble_wave, 1, preamble_wave)
-	y_lfilter_abs = np.abs(y_lfilter)
+	# ref_preamble_wave = np.conjugate(preamble_wave[::-1])
+	# preamble_wave = remove_dc(preamble_wave)
+	# y_lfilter = signal.lfilter(ref_preamble_wave, 1, preamble_wave)
+	# y_lfilter_abs = np.abs(y_lfilter)
 
-	threshold = 500
+	# threshold = 500
 
-	timeoffsets = np.argwhere(y_lfilter_abs > threshold)
-	# print(f"{len(timeoffsets)}")
+	# timeoffsets = np.argwhere(y_lfilter_abs > threshold)
+	# # print(f"{len(timeoffsets)}")
 
-	complex_ary = np.array([1+1j, 2+3j])
-	complex_ary_mean = np.mean(complex_ary)
-	# print(f"{complex_ary = }, {complex_ary_mean = }")
+	# complex_ary = np.array([1+1j, 2+3j])
+	# complex_ary_mean = np.mean(complex_ary)
+	# # print(f"{complex_ary = }, {complex_ary_mean = }")
 
 	
-	# preamble_wave = [1+1j, 2+3j, 1-1j, -5-2j, -1+2j]
-	# preamble_wave = np.array([1+1j, 2+3j, 2+1j])
-	# ref_preamble_wave = np.conjugate(preamble_wave[::-1])
-	# print(f"    {preamble_wave = }")
-	# print(f"{ref_preamble_wave = }")
-	y_lfilter = signal.lfilter(ref_preamble_wave, 1, preamble_wave)
-	my_lfilter_ret = my_lfilter(ref_preamble_wave, preamble_wave)
+	# # preamble_wave = [1+1j, 2+3j, 1-1j, -5-2j, -1+2j]
+	# # preamble_wave = np.array([1+1j, 2+3j, 2+1j])
+	# # ref_preamble_wave = np.conjugate(preamble_wave[::-1])
+	# # print(f"    {preamble_wave = }")
+	# # print(f"{ref_preamble_wave = }")
+	# y_lfilter = signal.lfilter(ref_preamble_wave, 1, preamble_wave)
+	# my_lfilter_ret = my_lfilter(ref_preamble_wave, preamble_wave)
 
-	# plt.plot(y_lfilter_abs, 'k')
-	# plt.plot(y_lfilter.real, 'b-')
-	# plt.plot(y_lfilter.imag, 'r-')
+	# # plt.plot(y_lfilter_abs, 'k')
+	# # plt.plot(y_lfilter.real, 'b-')
+	# # plt.plot(y_lfilter.imag, 'r-')
 
-	# plt.plot(my_lfilter_ret.real, 'b-.', marker='*')
-	# plt.plot(my_lfilter_ret.imag, 'r-.', marker='*')
-	# plt.show()
+	# # plt.plot(my_lfilter_ret.real, 'b-.', marker='*')
+	# # plt.plot(my_lfilter_ret.imag, 'r-.', marker='*')
+	# # plt.show()
 
 	front_rand_ary = np.random.randint(2, size = 20)
 	back_rand_ary = np.random.randint(2, size = 10)
 	np_preamble = np.array(get_preamble())
 	np_access_address = np.array(get_access_address())
+	temp_pdu = np.array(get_temp_pdu())
 	print(f"{np_preamble.shape = }")
 	print(f"{np_access_address.shape = }")
 	np_pkt_start = np.concatenate((np_preamble, np_access_address))
-	rand_ary_w_preamble = np.concatenate((np.concatenate((front_rand_ary, np_pkt_start)), back_rand_ary))
+	rand_ary_w_preamble = np.concatenate((np.concatenate((np.concatenate((front_rand_ary, np_pkt_start)), temp_pdu)), back_rand_ary))
 
-	np_convole_time_start = round(time.time()*1000)
-	for i in range(1000):
-		convolve_ret = np.convolve(rand_ary_w_preamble, np_pkt_start[::-1])
-		find_ret = np.argwhere(convolve_ret == 22)
-	np_convole_time_end = round(time.time()*1000)
-	print(f"np_convole_time: {np_convole_time_end-np_convole_time_start}, {find_ret = }")
-
-	# np_for_time_start = round(time.time()*1000)
-	# for i in range(1000):
-	# 	for k, _ in enumerate(rand_ary_w_preamble):
-	# 		if np.array_equal(rand_ary_w_preamble[k:k+40], np_pkt_start):
-	# 			ret = k
-	# 			break
-	# np_for_time_end = round(time.time()*1000)
-	# print(f"For loop time: {np_for_time_end-np_for_time_start}, {ret = }")
-
-	np_mask = np.ones((np_pkt_start.shape))
-	print(f"{rand_ary_w_preamble.shape = }, {np_mask.shape = }")
-	mask_convolve = np.convolve(rand_ary_w_preamble, np_mask)
-	mask_ret = np.argwhere(mask_convolve == 22)
-
-	# print(f"{np_pkt_start = }, {np_pkt_start.shape = }, {sum(np_pkt_start) = }")
-	# print(f"{rand_ary_w_preamble = }, {rand_ary_w_preamble.shape = }")
-	# print(f"{convolve_ret = }, {convolve_ret.shape = }, {np.argmax(convolve_ret)}")
-	# print(f"{np.argwhere(convolve_ret == 22)[0][0]}")
-
+	convolve_ret = np.convolve(rand_ary_w_preamble, np_pkt_start[::-1])
+	find_ret = np.argwhere(convolve_ret == 22)
 	print(f"{find_ret = }")
-	print(f"{mask_ret = }")
-	ret = np.intersect1d(find_ret, mask_ret)
-	print(f"{ret = }")
-	
-	# np_array_equal_time_start = time.time()
+
+	i = 0
+	search = 0
+	detect_win = 0
+
+	length_info = 0
+	d_length = 0
+
+	copied_pdu_len = 0
+	copied_pdu = 0
+
+	preamble_byte = 0x556B7D9171
+
+	while i < len(rand_ary_w_preamble):
+		if search == 0:
+			print(f"---\nSearching... {i = }")
+			while i < len(rand_ary_w_preamble):
+				detect_win = detect_win << 1
+				if rand_ary_w_preamble[i]:
+					detect_win |= 1
+				detect_win &= 0xffffffffff
+				
+				if preamble_byte == detect_win:
+					print(f"Found the start of the frame! {i = }")
+					search = 1
+					print("To Header Info")
+					break
+				i += 1
+			print(f"Searched. {i = }")
+		elif search == 1:
+			print(f"---\nHeader getting... {i = }")
+			while i < len(rand_ary_w_preamble):
+				length_info = length_info << 1
+				if rand_ary_w_preamble[i]:
+					length_info |= 1
+				length_info &= 0xFFFF
+				d_length += 1
+				if d_length == 16:
+					length_info &= 0xFF
+					print(f"{length_info = }")
+					search = 2
+					print("To PDU Extraction")
+					break
+
+				i += 1
+			print(f"Got header. {i = }")
+		else:
+			print(f"---\nCopying PDU...")
+			while i < len(rand_ary_w_preamble):
+				copied_pdu = copied_pdu << 1
+				if rand_ary_w_preamble[i]:
+					copied_pdu |= 1
+				copied_pdu_len += 1
+
+				if copied_pdu_len >= length_info:
+					print(f"Got all the PDU")
+					search = 0
+					print(f"To Search")
+					break
+				i += 1
+			print(f"Copied PDU: {copied_pdu}, {i = }")
+	print(f"consume(0, {i}), {len(rand_ary_w_preamble) = }")
+
+
+
+	# np_convole_time_start = round(time.time()*1000)
 	# for i in range(1000):
-	# 	ret = np.array_equal(np_preamble, np_preamble)
-	# np_array_equal_time_end = time.time()
-	# print(f"np function time: {np_array_equal_time_end-np_array_equal_time_start} ,{ret = }")
+	# 	convolve_ret = np.convolve(rand_ary_w_preamble, np_pkt_start[::-1])
+	# 	find_ret = np.argwhere(convolve_ret == 22)
+	# np_convole_time_end = round(time.time()*1000)
+	# print(f"np_convole_time: {np_convole_time_end-np_convole_time_start}, {find_ret = }")
 
 
-	# np_subtract_time_start = time.time()
-	# for i in range(1000):
-	# 	ret = np.sum(np.abs(np_preamble - np_preamble))
-	# np_subtract_time_end = time.time()
-	# print(f"np subtract time: {np_subtract_time_end-np_subtract_time_start}, {ret = }")
+	# np_mask = np.ones((np_pkt_start.shape))
+	# print(f"{rand_ary_w_preamble.shape = }, {np_mask.shape = }")
+	# mask_convolve = np.convolve(rand_ary_w_preamble, np_mask)
+	# mask_ret = np.argwhere(mask_convolve == 22)
 
-	# searching_flag = 1
-	# while True:
-	# 	if searching_flag:
-	# 		print("Searching")
-	# 		for k in range(50):
-	# 			if k > 10:
-	# 				searching_flag = 0
-	# 				print(f"{k}, end of searching.")
-	# 				break
-	# 		if searching_flag:
-	# 			print("Shoudn't be here")
-	# 	else:
-	# 		searching_flag = 1
-	# 		print("Searched")
-	# 		return
-	# 	pass
-	# pass
+	# print(f"{find_ret = }")
+	# print(f"{mask_ret = }")
+	# ret = np.intersect1d(find_ret, mask_ret)
+	# print(f"{ret = }")
 
 if __name__ == '__main__':
 	main()

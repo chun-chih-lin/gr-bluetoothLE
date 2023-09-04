@@ -28,6 +28,13 @@ class ble_mac_decode(gr.basic_block):
         self.PKT_MASK = np.ones((self.PKT_START.shape))
         self.ACC_ADDR_LEN = 32
 
+        self.MIN_PDU = 7
+        self.MAX_PDU = 37
+
+        # 0: Searching for Preamble and Advertising Address
+        # 1: Found the Preamble and Advertising, gathering PDU info
+        self.STATE = 0
+
         self.message_port_register_out(pmt.string_to_symbol("mac out"))
 
     # ==========================================================
@@ -88,35 +95,73 @@ class ble_mac_decode(gr.basic_block):
         print("-------------")
         return adv_addr, msg_str
 
+    # ==========================================================
+    def reset(self):
+        self.STATE = 0
+        self.pdu_start = None
+        self.pdu_length = None
+        self.n_pdu_copy = None
+        self.pdu = ""
+
+    def copy_pdu(self, msg_start_idx, pdu_length):
+        self.STATE = 1
+        self.pdu_start = msg_start_idx
+        self.pdu_length = pdu_length
+        self.n_copied = 0
+        self.n_byte = 0
+        self.byte_bit = [0, 0, 0, 0, 0, 0, 0, 0]
+        self.pdu = ""
+
+    # ==========================================================
     def decode_mac(self, phy_bits):
-        frame_start_idx = None
-        acc_address_idx = None
-        header_idx = None
         phy_bits = list(map(int, phy_bits))
+        i = 0
+        while i < len(phy_bits):
+            if self.STATE == 0:
+                # Searching
+                preamble_convole_ret = np.convolve(phy_bits, self.PKT_START[::-1])
+                mask_convole_ret = np.convolve(phy_bits, self.PKT_MASK)
+                find_start = np.argwhere(preamble_convole_ret == 22)
+                if len(find_start) > 0:
+                    mask_start = np.argwhere(mask_convole_ret == 22)
+                    frame_start_idx = np.intersect1d(find_start, mask_start)[0] - 40 + 1
+                    # acc_address_idx = frame_start_idx + 8
+                    header_idx = frame_start_idx + 40
+                    msg_start_idx = header_idx + 16
+                    pdu_length = self.get_pdu_length(phy_bits[header_idx:header_idx+16])
+                    if self.MIN_PDU < pdu_length < self.MAX_PDU:
+                        self.copy_pdu(msg_start_idx, pdu_length)
+                        i += msg_start_idx
+                    else:
+                        # The pdu length is too short or too long
+                        self.reset()
+                        return
+                else:
+                    # Nothing in this stream
+                    self.reset()
+                    return
+            else:
+                # Copying PDU
+                while i < len(phy_bits):
+                    self.byte_bit[self.n_byte] = phy_bits[i]
+                    self.n_byte = (self.n_byte + 1) % 8
+                    i += 1
+                    if self.n_byte == 0:
+                        byte_str = self.bit2hex(self.byte_bit)
+                        self.pdu += byte_str
+                        self.n_copied += 1
+                        if self.n_copied >= self.pdu_length:
+                            print(f"self.pdu: {self.pdu}")
+                            self.reset()
 
-        preamble_convole_ret = np.convolve(phy_bits, self.PKT_START[::-1])
-        mask_convole_ret = np.convolve(phy_bits, self.PKT_MASK)
-        find_start = np.argwhere(preamble_convole_ret == 22)
-        if len(find_start) > 0:
-            mask_start = np.argwhere(mask_convole_ret == 22)
-            frame_start_idx = np.intersect1d(find_start, mask_start)[0] - 40 + 1
-            acc_address_idx = frame_start_idx + 8
-            header_idx = acc_address_idx + 32
-            msg_start_idx = header_idx + 16
-        else:
-            return
-
-        # acc_address = phy_bits[acc_address_idx:acc_address_idx+32]
-        pdu_length = self.get_pdu_length(phy_bits[header_idx:header_idx+16])
-        if 10 < pdu_length < 50:
-            ttl_pdu = phy_bits[msg_start_idx:msg_start_idx+pdu_length*8]
-            adv_addr, msg_str = self.pdu_to_hex(ttl_pdu, pdu_length)
-            if adv_addr is not None and msg_str is not None:
-                print(f"preamble: {phy_bits[frame_start_idx:frame_start_idx+8]}")
-                print(f"access_addr: {phy_bits[acc_address_idx:acc_address_idx+32]}")
-                print(f"adv_addr: {adv_addr}, msg_str: {msg_str}")
-                self.message_port_pub(pmt.string_to_symbol("mac out"), pmt.intern("test"))
-        return
+                    # acc_address = phy_bits[acc_address_idx:acc_address_idx+32]
+                    # ttl_pdu = phy_bits[msg_start_idx:msg_start_idx+pdu_length*8]
+                    # adv_addr, msg_str = self.pdu_to_hex(ttl_pdu, pdu_length)
+                    # if adv_addr is not None and msg_str is not None:
+                    #     # print(f"preamble: {phy_bits[frame_start_idx:frame_start_idx+8]}")
+                    #     # print(f"access_addr: {phy_bits[acc_address_idx:acc_address_idx+32]}")
+                    #     print(f"adv_addr: {adv_addr}, msg_str: {msg_str}")
+                    #     self.message_port_pub(pmt.string_to_symbol("mac out"), pmt.intern("test"))
 
     # ==========================================================
 
