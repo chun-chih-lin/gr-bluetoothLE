@@ -67,24 +67,17 @@ def main():
 	preamble_bits = get_preamble()
 	access_addr_bits = get_access_address()
 	preamble_wave, i_v, q_v = GMSK_Mod(preamble_bits + access_addr_bits)
-	print(f"{preamble_wave.shape}")
 
 	ref_preamble_wave = np.conjugate(preamble_wave[::-1])
-	# print(f"{preamble_wave.shape = }")
-	# print(f"{ref_preamble_wave.shape = }")
 	preamble_wave = remove_dc(preamble_wave)
 	y_lfilter = signal.lfilter(ref_preamble_wave, 1, preamble_wave)
-	# print(f"{y_lfilter.shape = }")
 	y_lfilter_abs = np.abs(y_lfilter)
 
 	threshold = 500
 
 	timeoffsets = np.argwhere(y_lfilter_abs > threshold)
-	print(f"{len(timeoffsets)}")
+	# print(f"{len(timeoffsets)}")
 
-
-
-	
 	complex_ary = np.array([1+1j, 2+3j])
 	complex_ary_mean = np.mean(complex_ary)
 	# print(f"{complex_ary = }, {complex_ary_mean = }")
@@ -110,29 +103,41 @@ def main():
 	back_rand_ary = np.random.randint(2, size = 10)
 	np_preamble = np.array(get_preamble())
 	np_access_address = np.array(get_access_address())
+	print(f"{np_preamble.shape = }")
+	print(f"{np_access_address.shape = }")
 	np_pkt_start = np.concatenate((np_preamble, np_access_address))
 	rand_ary_w_preamble = np.concatenate((np.concatenate((front_rand_ary, np_pkt_start)), back_rand_ary))
 
 	np_convole_time_start = round(time.time()*1000)
 	for i in range(1000):
 		convolve_ret = np.convolve(rand_ary_w_preamble, np_pkt_start[::-1])
-		ret = np.argwhere(convolve_ret == 22)
+		find_ret = np.argwhere(convolve_ret == 22)
 	np_convole_time_end = round(time.time()*1000)
-	print(f"np_convole_time: {np_convole_time_end-np_convole_time_start}, {ret = }")
+	print(f"np_convole_time: {np_convole_time_end-np_convole_time_start}, {find_ret = }")
 
-	np_for_time_start = round(time.time()*1000)
-	for i in range(1000):
-		for k, _ in enumerate(rand_ary_w_preamble):
-			if np.array_equal(rand_ary_w_preamble[k:k+40], np_pkt_start):
-				ret = k
-				break
-	np_for_time_end = round(time.time()*1000)
-	print(f"For loop time: {np_for_time_end-np_for_time_start}, {ret = }")
+	# np_for_time_start = round(time.time()*1000)
+	# for i in range(1000):
+	# 	for k, _ in enumerate(rand_ary_w_preamble):
+	# 		if np.array_equal(rand_ary_w_preamble[k:k+40], np_pkt_start):
+	# 			ret = k
+	# 			break
+	# np_for_time_end = round(time.time()*1000)
+	# print(f"For loop time: {np_for_time_end-np_for_time_start}, {ret = }")
 
-	print(f"{np_pkt_start = }, {np_pkt_start.shape = }, {sum(np_pkt_start) = }")
-	print(f"{rand_ary_w_preamble = }, {rand_ary_w_preamble.shape = }")
-	print(f"{convolve_ret = }, {convolve_ret.shape = }, {np.argmax(convolve_ret)}")
-	print(f"{np.argwhere(convolve_ret == 22)[0][0]}")
+	np_mask = np.ones((np_pkt_start.shape))
+	print(f"{rand_ary_w_preamble.shape = }, {np_mask.shape = }")
+	mask_convolve = np.convolve(rand_ary_w_preamble, np_mask)
+	mask_ret = np.argwhere(mask_convolve == 22)
+
+	# print(f"{np_pkt_start = }, {np_pkt_start.shape = }, {sum(np_pkt_start) = }")
+	# print(f"{rand_ary_w_preamble = }, {rand_ary_w_preamble.shape = }")
+	# print(f"{convolve_ret = }, {convolve_ret.shape = }, {np.argmax(convolve_ret)}")
+	# print(f"{np.argwhere(convolve_ret == 22)[0][0]}")
+
+	print(f"{find_ret = }")
+	print(f"{mask_ret = }")
+	ret = np.intersect1d(find_ret, mask_ret)
+	print(f"{ret = }")
 	
 	# np_array_equal_time_start = time.time()
 	# for i in range(1000):

@@ -25,6 +25,7 @@ class ble_mac_decode(gr.basic_block):
         self.PREAMBLE = self.get_preamble()
         self.ACC_ADDR = self.get_access_address()
         self.PKT_START = np.concatenate((self.PREAMBLE, self.ACC_ADDR))
+        self.PKT_MASK = np.ones((self.PKT_START.shape))
         self.ACC_ADDR_LEN = 32
 
         self.message_port_register_out(pmt.string_to_symbol("mac out"))
@@ -95,10 +96,12 @@ class ble_mac_decode(gr.basic_block):
         header_idx = None
         phy_bits = list(map(int, phy_bits))
 
-        convole_ret = np.convolve(phy_bits, self.PKT_START[::-1])
-        find_start = np.argwhere(convole_ret == 22)
+        preamble_convole_ret = np.convolve(phy_bits, self.PKT_START[::-1])
+        mask_convole_ret = np.convolve(phy_bits, self.PKT_MASK)
+        find_start = np.argwhere(preamble_convole_ret == 22)
         if len(find_start) > 0:
-            frame_start_idx = find_start[0][0] - 40 + 1
+            mask_start = np.argwhere(mask_convole_ret == 22)
+            frame_start_idx = np.intersect1d(find_start, mask_start)[0] - 40 + 1
             acc_address_idx = frame_start_idx + 8
             header_idx = acc_address_idx + 32
             msg_start_idx = header_idx + 16
