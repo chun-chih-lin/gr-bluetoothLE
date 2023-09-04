@@ -47,15 +47,10 @@ class ble_mac_decode(gr.basic_block):
         return o
 
     def get_pdu_length(self, bits):
-        #pduTypeCode = bits[0:4]
-        #rfu = bits[4]
-        #channel_selection = bits[5]
-        #tx_address = bits[6]
-        #rx_address = bits[7]
         pdu_length = bits[8:]
         return int(self.bits_ary_to_dec(pdu_length))
 
-    def bit2hex(self, bits):
+    def bit2hex(self, bits, stage=""):
         try:
             # print(f"bits: {bits}")
             bits = bits[::-1]
@@ -66,28 +61,31 @@ class ble_mac_decode(gr.basic_block):
             hex_2 = format(int(bit_2, 2), 'x')
             return hex_1 + hex_2
         except Exception as exp:
-            #print(f"[bit2hex] {exp}")
-            #print(f"[bit2hex Error] bits: {bits}")
+            print(f"[bit2hex] Stage: {stage}, {exp}")
+            print(f"bits: {bits}")
             return None
 
-    def pdu_to_hex(self, bits):
+    def pdu_to_hex(self, bits, pdu_length):
         _len = len(bits)
         msg_str = ""
         adv_addr = ""
+        print(f"Overall PDU bits: \n{bits}\n {len(bits)}, {pdu_length}")
         # for k in range(9, -1, -1):
         for k in range(10):
             byte = bits[8*k:8*(k+1)]
-            append_str = self.bit2hex(byte)
+            append_str = self.bit2hex(byte, "adv_addr")
             if append_str is None:
                 return None, None
             adv_addr = adv_addr + append_str
 
         for k in range(10, int(_len/8)):
             byte = bits[8*k:8*(k+1)]
-            append_str = self.bit2hex(byte)
+            append_str = self.bit2hex(byte, "msg")
             if sppend_str is None:
                 return None, None
+            print(f"k: {k}, append_str: {append_str}")
             msg_str = msg_str + append_str
+        print("-------------")
         return adv_addr, msg_str
 
     def decode_mac(self, phy_bits):
@@ -110,13 +108,14 @@ class ble_mac_decode(gr.basic_block):
 
         # acc_address = phy_bits[acc_address_idx:acc_address_idx+32]
         pdu_length = self.get_pdu_length(phy_bits[header_idx:header_idx+16])
-        ttl_pdu = phy_bits[msg_start_idx:msg_start_idx+pdu_length*8]
-        adv_addr, msg_str = self.pdu_to_hex(ttl_pdu)
-        if adv_addr is not None and msg_str is not None:
-            print(f"preamble: {phy_bits[frame_start_idx:frame_start_idx+8]}")
-            print(f"access_addr: {phy_bits[acc_address_idx:acc_address_idx+32]}")
-            print(f"adv_addr: {adv_addr}, msg_str: {msg_str}")
-            self.message_port_pub(pmt.string_to_symbol("mac out"), pmt.intern("test"))
+        if 10 < pdu_length < 50:
+            ttl_pdu = phy_bits[msg_start_idx:msg_start_idx+pdu_length*8]
+            adv_addr, msg_str = self.pdu_to_hex(ttl_pdu, pdu_length)
+            if adv_addr is not None and msg_str is not None:
+                print(f"preamble: {phy_bits[frame_start_idx:frame_start_idx+8]}")
+                print(f"access_addr: {phy_bits[acc_address_idx:acc_address_idx+32]}")
+                print(f"adv_addr: {adv_addr}, msg_str: {msg_str}")
+                self.message_port_pub(pmt.string_to_symbol("mac out"), pmt.intern("test"))
         return
 
     # ==========================================================
