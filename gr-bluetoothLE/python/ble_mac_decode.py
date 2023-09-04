@@ -45,13 +45,12 @@ class ble_mac_decode(gr.basic_block):
         return o
 
     def get_pdu_length(self, bits):
-        pduTypeCode = bits[0:4]
-        rfu = bits[4]
-        channel_selection = bits[5]
-        tx_address = bits[6]
-        rx_address = bits[7]
+        #pduTypeCode = bits[0:4]
+        #rfu = bits[4]
+        #channel_selection = bits[5]
+        #tx_address = bits[6]
+        #rx_address = bits[7]
         pdu_length = bits[8:]
-
         return int(self.bits_ary_to_dec(pdu_length))
 
     def bit2hex(self, bits):
@@ -65,21 +64,28 @@ class ble_mac_decode(gr.basic_block):
             hex_2 = format(int(bit_2, 2), 'x')
             return hex_1 + hex_2
         except Exception as exp:
-            print(f"[bit2hex] {exp}")
-            print(f"[bit2hex Error] bits: {bits}")
-            return ""
+            #print(f"[bit2hex] {exp}")
+            #print(f"[bit2hex Error] bits: {bits}")
+            return None
 
     def pdu_to_hex(self, bits):
         _len = len(bits)
         msg_str = ""
         adv_addr = ""
-        for k in range(5, -1, -1):
+        # for k in range(9, -1, -1):
+        for k in range(10):
             byte = bits[8*k:8*(k+1)]
-            adv_addr = adv_addr + self.bit2hex(byte)
+            append_str = self.bit2hex(byte)
+            if append_str is None:
+                return None, None
+            adv_addr = adv_addr + append_str
 
-        for k in range(6, int(_len/8)):
+        for k in range(10, int(_len/8)):
             byte = bits[8*k:8*(k+1)]
-            msg_str = msg_str + self.bit2hex(byte)
+            append_str = self.bit2hex(byte)
+            if sppend_str is None:
+                return None, None
+            msg_str = msg_str + append_str
         return adv_addr, msg_str
 
     def decode_mac(self, phy_bits):
@@ -87,25 +93,32 @@ class ble_mac_decode(gr.basic_block):
         acc_address_idx = None
         header_idx = None
         phy_bits = list(map(int, phy_bits))
-        for k, v in enumerate(phy_bits):
-            if k+8 >= len(phy_bits):
-                return False
-            elif np.array_equal(phy_bits[k:k+8], self.PREAMBLE):
+        for k, _ in enumerate(phy_bits):
+            if k+40 >= len(phy_bits):
+                return
+            elif np.array_equal(phy_bits[k:k+8], self.PREAMBLE) and np.array_equal(phy_bits[k+8:k+40], self.ACC_ADDR):
                 frame_start_idx = k
                 acc_address_idx = frame_start_idx + 8
                 header_idx = acc_address_idx + 32
                 msg_start_idx = header_idx + 16
                 break
+
+        if True:
+            return
+
         if frame_start_idx is None:
-            return False
+            return
 
         # acc_address = phy_bits[acc_address_idx:acc_address_idx+32]
         pdu_length = self.get_pdu_length(phy_bits[header_idx:header_idx+16])
         ttl_pdu = phy_bits[msg_start_idx:msg_start_idx+pdu_length*8]
         adv_addr, msg_str = self.pdu_to_hex(ttl_pdu)
-        # print(f"adv_addr: {adv_addr}, msg_str: {msg_str}")
-        self.message_port_pub(pmt.string_to_symbol("mac out"), pmt.intern("test"))
-        pass
+        if adv_addr is not None and msg_str is not None:
+            #print(f"preamble: {phy_bits[frame_start_idx:frame_start_idx+8]}")
+            #print(f"access_addr: {phy_bits[acc_address_idx:acc_address_idx+32]}")
+            print(f"adv_addr: {adv_addr}, msg_str: {msg_str}")
+            self.message_port_pub(pmt.string_to_symbol("mac out"), pmt.intern("test"))
+        return
 
     # ==========================================================
 
@@ -115,10 +128,11 @@ class ble_mac_decode(gr.basic_block):
 
     def general_work(self, input_items, output_items):
         in0 = input_items[0]
-        self.decode_mac(in0)
-
-        print(f"{len(in0)}, {type(len(in0))}")
-        self.consume(0, len(in0))
-
-        return False
+        try:
+            self.decode_mac(in0)
+            self.consume(0, len(in0))
+            return 0
+        except Exception as exp:
+            self.consume(0, len(in0))
+            return 0
 
