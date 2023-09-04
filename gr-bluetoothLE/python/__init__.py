@@ -47,4 +47,5 @@ from .ble_mac_decode import ble_mac_decode
 from .packet_detect import packet_detect
 from .going_through import going_through
 from .ble_sync import ble_sync
+from .wave_mean import wave_mean
 #

@@ -38,7 +38,8 @@ GR_PYTHON_INSTALL(
     ble_mac_decode.py
     packet_detect.py
     going_through.py
-    ble_sync.py DESTINATION ${GR_PYTHON_DIR}/bluetoothLE
+    ble_sync.py
+    wave_mean.py DESTINATION ${GR_PYTHON_DIR}/bluetoothLE
 )
 
 ########################################################################
@@ -55,3 +56,4 @@ GR_ADD_TEST(qa_ble_mac_decode ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/q
 GR_ADD_TEST(qa_packet_detect ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_packet_detect.py)
 GR_ADD_TEST(qa_going_through ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_going_through.py)
 GR_ADD_TEST(qa_ble_sync ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_ble_sync.py)
+GR_ADD_TEST(qa_wave_mean ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_wave_mean.py)
