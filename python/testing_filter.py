@@ -75,7 +75,10 @@ def main():
 	# print(f"{y_lfilter.shape = }")
 	y_lfilter_abs = np.abs(y_lfilter)
 
-	threahold = 300
+	threshold = 500
+
+	timeoffsets = np.argwhere(y_lfilter_abs > threshold)
+	print(f"{len(timeoffsets)}")
 
 
 
