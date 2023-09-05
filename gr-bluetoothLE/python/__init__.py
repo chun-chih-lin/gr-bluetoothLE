@@ -48,4 +48,5 @@ from .packet_detect import packet_detect
 from .going_through import going_through
 from .ble_sync import ble_sync
 from .wave_mean import wave_mean
+from .packet_sink import packet_sink
 #
