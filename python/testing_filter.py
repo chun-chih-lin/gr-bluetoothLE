@@ -160,7 +160,9 @@ def main():
 			print(f"After: {format(ttl_byte, 'x')}")
 			tmp_byte = 0
 		i += 1
+	pdu_str = format(ttl_byte, 'x')
 	print(f"ttl_byte: {format(ttl_byte, 'x')}")
+	print(f"{pdu_str = }, {type(pdu_str) = }")
 
 
 	if True:
