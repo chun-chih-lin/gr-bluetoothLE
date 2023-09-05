@@ -55,39 +55,44 @@ class packet_sink(gr.basic_block):
                     self.preamble_window = self.preamble_window << 1
                     if in0[i]:
                         self.preamble_window |= 1
+                    i += 1
                     self.preamble_window &= self.PREAMBLE_MASK
 
                     if self.preamble_window == self.PREAMBLE_BYTE:
                         # We have detect the preamble and adv_address, go to get header
                         self.curr_statue = 1
+                        print(f"Preamble: {format(self.preamble_window, 'x')}")
                         print(f"Detected Start")
                         break
-                    i += 1
             elif self.curr_statue == 1:
                 while i < _len:
                     self.header_info = self.header_info << 1
                     if in0[i]:
                         self.header_info |= 1
-                    self.header_info &= self.HEADER_MASK
+                    i += 1
                     self.d_header_len += 1
                     if self.d_header_len == self.HEADER_LEN:
+                        print(f"Header Info: {format(self.header_info, 'x')}")
+                        self.header_info &= self.HEADER_MASK
                         self.pdu_len = self.header_info & self.PDU_LEN_MASK
+                        self.pdu_len = int('{:08b}'.format(self.pdu_len)[::-1], 2)
                         self.curr_statue = 2
-                        print(f"PDU Length: {self.pdu_len}")
+                        print(f"Header: {format(self.header_info, 'x')}")
+                        print(f"PDU Length: {self.pdu_len} Bytes")
                         break
-                    i += 1
             else:
                 while i < _len:
                     self.copied_pdu = self.copied_pdu << 1
                     if in0[i]:
                         self.copied_pdu |= 1
+                    i += 1
                     self.d_copied_pdu += 1
-                    if self.d_copied_pdu >= self.pdu_len:
+                    if self.d_copied_pdu >= self.pdu_len*8:
                         self.curr_statue = 0
-                        print(f"PDU: {format(self.copied_pdu, 'x')}, {self.copied_pdu}")
+                        print(f"PDU: 0x{format(self.copied_pdu, 'x')}")
                         self.message_port_pub(pmt.string_to_symbol("out"), pmt.intern("test"))
                         self.reset()
-                    i += 1
+                        break
         self.consume(0, _len)
         return 0
 
