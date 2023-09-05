@@ -19,7 +19,7 @@ class packet_sink(gr.basic_block):
         gr.basic_block.__init__(self,
             name="packet_sink",
             in_sig=[np.float32],
-            out_sig=[None])
+            out_sig=None)
 
         self.PREAMBLE_BYTE = 0x556B7D9171   # The target detected preamble and adv address
         self.PREAMBLE_MASK = 0xFFFFFFFFFF
@@ -51,7 +51,7 @@ class packet_sink(gr.basic_block):
         i = 0
         while i < _len:
             if self.curr_statue == 1:
-                while 1 < _len:
+                while i < _len:
                     self.preamble_window = self.preamble_window << 1
                     if in0[i]:
                         self.preamble_window |= 1
@@ -61,9 +61,9 @@ class packet_sink(gr.basic_block):
                         # We have detect the preamble and adv_address, go to get header
                         self.curr_statue = 1
                         break
-                i += 1
+                    i += 1
             elif self.curr_statue == 2:
-                while 1 < _len:
+                while i < _len:
                     self.header_info = self.header_info << 1
                     if in0[i]:
                         self.header_info |= 1
@@ -73,9 +73,9 @@ class packet_sink(gr.basic_block):
                         self.pdu_len = self.header_info & self.PDU_LEN_MASK
                         self.curr_statue = 2
                         break
-                i += 1
+                    i += 1
             else:
-                while 1 < _len:
+                while i < _len:
                     self.copied_pdu = self.copied_pdu << 1
                     if in0[i]:
                         self.copied_pdu |= 1
@@ -83,7 +83,8 @@ class packet_sink(gr.basic_block):
                     if self.d_copied_pdu >= self.pdu_len:
                         self.curr_statue = 0
                         self.reset()
-                i += 1
-        self.consume(0, len(_len))
+                        self.message_port_pub(pmt.string_to_symbol("out"), pmt.intern("test"))
+                    i += 1
+        self.consume(0, _len)
         return 0
 
