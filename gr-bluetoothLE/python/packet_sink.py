@@ -7,9 +7,10 @@
 #
 
 
-import numpy
+import numpy as np
 from gnuradio import gr
 
+import pmt
 class packet_sink(gr.basic_block):
     """
     docstring for block packet_sink
@@ -17,23 +18,70 @@ class packet_sink(gr.basic_block):
     def __init__(self):
         gr.basic_block.__init__(self,
             name="packet_sink",
-            in_sig=[<+numpy.float32+>, ],
-            out_sig=[<+numpy.float32+>, ])
+            in_sig=[np.float32],
+            out_sig=[None])
+
+        self.PREAMBLE_BYTE = 0x556B7D9171   # The target detected preamble and adv address
+        self.PREAMBLE_MASK = 0xFFFFFFFFFF
+        self.HEADER_MASK = 0xFFFF
+        self.PDU_LEN_MASK = 0xFF
+        self.HEADER_LEN = 16
+        
+        self.reset()
 
     def forecast(self, noutput_items, ninputs):
-        # ninputs is the number of input connections
-        # setup size of input_items[i] for work call
-        # the required number of input items is returned
-        #   in a list where each element represents the
-        #   number of required items for each input
         ninput_items_required = [noutput_items] * ninputs
         return ninput_items_required
 
+    def reset(self):
+        self.curr_statue = 0        # 0: Searching, 1: Get Header Info, 2: Get PDU
+        self.preamble_window = 0    # The current detecting window for the preamble and adv address
+        self.header_info = 0        # The Header info of the current packet
+        self.d_header_len = 0       # The bit of collected Header
+        self.pdu_len = 0            # The Length of PDU of the current packet
+        self.d_copied_pdu = 0       # The Length of the copied PDU
+        self.copied_pdu = 0         # The PDU of the current packet
+
     def general_work(self, input_items, output_items):
         # For this sample code, the general block is made to behave like a sync block
-        ninput_items = min([len(items) for items in input_items])
-        noutput_items = min(len(output_items[0]), ninput_items)
-        output_items[0][:noutput_items] = input_items[0][:noutput_items]
-        self.consume_each(noutput_items)
-        return noutput_items
+        in0 = input_items[0]
+        _len = len(in0)
+        i = 0
+        while i < _len:
+            if self.curr_statue == 1:
+                while 1 < _len:
+                    self.preamble_window = self.preamble_window << 1
+                    if in0[i]:
+                        self.preamble_window |= 1
+                    self.preamble_window &= self.PREAMBLE_MASK
+
+                    if self.preamble_window == self.PREAMBLE_BYTE:
+                        # We have detect the preamble and adv_address, go to get header
+                        self.curr_statue = 1
+                        break
+                i += 1
+            elif self.curr_statue == 2:
+                while 1 < _len:
+                    self.header_info = self.header_info << 1
+                    if in0[i]:
+                        self.header_info |= 1
+                    self.header_info &= self.HEADER_MASK
+                    self.d_header_len += 1
+                    if self.d_header_len == self.HEADER_LEN:
+                        self.pdu_len = self.header_info & self.PDU_LEN_MASK
+                        self.curr_statue = 2
+                        break
+                i += 1
+            else:
+                while 1 < _len:
+                    self.copied_pdu = self.copied_pdu << 1
+                    if in0[i]:
+                        self.copied_pdu |= 1
+                    self.d_copied_pdu += 1
+                    if self.d_copied_pdu >= self.pdu_len:
+                        self.curr_statue = 0
+                        self.reset()
+                i += 1
+        self.consume(0, len(_len))
+        return 0
 
