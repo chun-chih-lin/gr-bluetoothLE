@@ -83,6 +83,7 @@ def generate_header(payload_len):
 	rfu = '0'
 	channel_selection = '0'
 	pdu_length = bin(payload_len).replace("0b", "").zfill(8)
+	# 0000 0010 xxxx xxxx
 	return f"{pduTypeCode}{rfu}{channel_selection}{tx_address}{rx_address}{pdu_length[::-1]}"
 
 def generate_header_fields():

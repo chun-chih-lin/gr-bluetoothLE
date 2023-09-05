@@ -135,6 +135,13 @@ def main():
 	copied_pdu_len = 0
 	copied_pdu = 0
 
+	ori = 120
+	tmp = int('{:08b}'.format(ori)[::-1], 2)
+	print(f"{ori = }, {format(ori, 'x')}")
+	print(f"{tmp = }, {format(tmp, 'x')}")
+	if True:
+		return
+
 	preamble_byte = 0x556B7D9171
 
 	while i < len(rand_ary_w_preamble):
@@ -148,8 +155,10 @@ def main():
 				
 				if preamble_byte == detect_win:
 					print(f"Found the start of the frame! {i = }")
+					print(f"Detected: {format(detect_win, 'x')}")
 					search = 1
 					print("To Header Info")
+					i += 1
 					break
 				i += 1
 			print(f"Searched. {i = }")
@@ -162,10 +171,12 @@ def main():
 				length_info &= 0xFFFF
 				d_length += 1
 				if d_length == 16:
+					print(f"Header: {format(length_info, 'x')}")
 					length_info &= 0xFF
-					print(f"{length_info = }")
+					print(f"{length_info = }, {format(length_info, 'x')}")
 					search = 2
 					print("To PDU Extraction")
+					i += 1
 					break
 
 				i += 1
@@ -182,11 +193,14 @@ def main():
 					print(f"Got all the PDU")
 					search = 0
 					print(f"To Search")
+					print(f"Copied PDU: {format(copied_pdu, 'x')}, {i = }")
+					i += 1
 					break
 				i += 1
-			print(f"Copied PDU: {copied_pdu}, {i = }")
 	print(f"consume(0, {i}), {len(rand_ary_w_preamble) = }")
-
+	temp = 0
+	temp_pdu_int = sum([int(v)*pow(2, k) for k, v in enumerate(temp_pdu)])
+	print(f"temp_pdu: {format(temp_pdu_int, 'x')}, {len(temp_pdu) = }")
 
 
 	# np_convole_time_start = round(time.time()*1000)
