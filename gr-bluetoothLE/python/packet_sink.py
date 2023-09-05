@@ -29,6 +29,8 @@ class packet_sink(gr.basic_block):
         
         self.reset()
 
+        self.message_port_register_out(pmt.string_to_symbol("out"))
+
     def forecast(self, noutput_items, ninputs):
         ninput_items_required = [noutput_items] * ninputs
         return ninput_items_required
