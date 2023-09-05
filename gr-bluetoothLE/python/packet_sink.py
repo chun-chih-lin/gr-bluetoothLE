@@ -82,8 +82,9 @@ class packet_sink(gr.basic_block):
                     self.d_copied_pdu += 1
                     if self.d_copied_pdu >= self.pdu_len:
                         self.curr_statue = 0
-                        self.reset()
+                        print(f"PDU: {format(self.copied_pdu, 'x')}")
                         self.message_port_pub(pmt.string_to_symbol("out"), pmt.intern("test"))
+                        self.reset()
                     i += 1
         self.consume(0, _len)
         return 0
