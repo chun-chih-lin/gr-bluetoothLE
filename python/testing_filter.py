@@ -135,15 +135,39 @@ def main():
 	copied_pdu_len = 0
 	copied_pdu = 0
 
-	ori = 120
+	# ori = 280740831472383
+	bits = [1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1]
+	ori = sum([v*pow(2, k) for k, v in enumerate(bits[::-1])])
 	tmp = int('{:08b}'.format(ori)[::-1], 2)
 	print(f"{ori = }, {format(ori, 'x')}")
 	print(f"{tmp = }, {format(tmp, 'x')}")
+
+	byte_bit_cnt = 0
+	tmp_byte = 0
+	ttl_byte = 0
+	while i < len(bits):
+		byte_bit_cnt += 1
+		tmp_byte = tmp_byte << 1
+		# if bits[i] == 1:
+		tmp_byte |= bits[i]
+		if byte_bit_cnt % 16 == 0:
+			print(f"----\nBefore: {format(ttl_byte, 'x')}")
+			ttl_byte = ttl_byte << 16
+			print(f"{format(tmp_byte, 'x')}, {tmp_byte}, {format(tmp_byte, '016b')}")
+			tmp = int('{:016b}'.format(tmp_byte)[::-1], 2)
+			print(f"{format(tmp, 'x')}, {tmp}, {format(tmp, '016b')}")
+			ttl_byte |= int('{:016b}'.format(tmp_byte)[::-1], 2)
+			print(f"After: {format(ttl_byte, 'x')}")
+			tmp_byte = 0
+		i += 1
+	print(f"ttl_byte: {format(ttl_byte, 'x')}")
+
+
 	if True:
 		return
 
 	preamble_byte = 0x556B7D9171
-
+	i = 0
 	while i < len(rand_ary_w_preamble):
 		if search == 0:
 			print(f"---\nSearching... {i = }")

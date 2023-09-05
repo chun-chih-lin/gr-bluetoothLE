@@ -43,6 +43,8 @@ class packet_sink(gr.basic_block):
         self.pdu_len = 0            # The Length of PDU of the current packet
         self.d_copied_pdu = 0       # The Length of the copied PDU
         self.copied_pdu = 0         # The PDU of the current packet
+        self.pdu_byte_cnt = 0       # Counter for each byte
+        self.copied_byte = 0        # A single copied bytye
 
     def general_work(self, input_items, output_items):
         # For this sample code, the general block is made to behave like a sync block
@@ -77,17 +79,24 @@ class packet_sink(gr.basic_block):
                         break
             else:
                 while i < _len:
-                    self.copied_pdu = self.copied_pdu << 1
-                    if in0[i]:
-                        self.copied_pdu |= 1
+                    self.copied_byte = self.copied_byte << 1
+                    self.copied_byte |= in0[i]
+                    self.pdu_byte_cnt += 1
+                    self.pdu_byte_cnt %= 16
                     i += 1
-                    self.d_copied_pdu += 1
+                    self.d_copied_pdu += 1                    
+
                     if self.d_copied_pdu >= self.pdu_len*8:
                         self.curr_statue = 0
                         print(f"PDU: 0x{format(self.copied_pdu, 'x')}")
                         self.message_port_pub(pmt.string_to_symbol("out"), pmt.intern("test"))
                         self.reset()
                         break
+                    elif self.pdu_byte_cnt == 0:
+                        self.copied_pdu = self.copied_pdu << 16
+                        self.copied_pdu |= int('{:016b}'.format(self.copied_byte)[::-1], 2)
+                        self.copied_byte = 0
+
         self.consume(0, _len)
         return 0
 
