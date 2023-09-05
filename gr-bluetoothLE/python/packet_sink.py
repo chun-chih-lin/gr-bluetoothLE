@@ -50,7 +50,7 @@ class packet_sink(gr.basic_block):
         _len = len(in0)
         i = 0
         while i < _len:
-            if self.curr_statue == 1:
+            if self.curr_statue == 0:
                 while i < _len:
                     self.preamble_window = self.preamble_window << 1
                     if in0[i]:
@@ -63,7 +63,7 @@ class packet_sink(gr.basic_block):
                         print(f"Detected Start")
                         break
                     i += 1
-            elif self.curr_statue == 2:
+            elif self.curr_statue == 1:
                 while i < _len:
                     self.header_info = self.header_info << 1
                     if in0[i]:
