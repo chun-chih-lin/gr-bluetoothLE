@@ -80,22 +80,23 @@ class packet_sink(gr.basic_block):
             else:
                 while i < _len:
                     self.copied_byte = self.copied_byte << 1
-                    self.copied_byte |= in0[i]
+                    if in0[i]:
+                        self.copied_byte |= 1
                     self.pdu_byte_cnt += 1
-                    self.pdu_byte_cnt %= 16
+                    self.pdu_byte_cnt %= 8
                     i += 1
-                    self.d_copied_pdu += 1                    
+                    self.d_copied_pdu += 1
+
+                    if self.pdu_byte_cnt == 0:
+                        self.copied_pdu = self.copied_pdu << 8
+                        self.copied_pdu |= int('{:08b}'.format(self.copied_byte)[::-1], 2)
+                        self.copied_byte = 0
 
                     if self.d_copied_pdu >= self.pdu_len*8:
                         self.curr_statue = 0
-                        print(f"PDU: 0x{format(self.copied_pdu, 'x')}")
-                        self.message_port_pub(pmt.string_to_symbol("out"), pmt.intern("test"))
+                        self.message_port_pub(pmt.string_to_symbol("out"), pmt.intern(format(self.copied_pdu, 'x')))
                         self.reset()
                         break
-                    elif self.pdu_byte_cnt == 0:
-                        self.copied_pdu = self.copied_pdu << 16
-                        self.copied_pdu |= int('{:016b}'.format(self.copied_byte)[::-1], 2)
-                        self.copied_byte = 0
 
         self.consume(0, _len)
         return 0
