@@ -33,11 +33,6 @@ GR_PYTHON_INSTALL(
     FILES
     __init__.py
     ble_rf_sig_gen.py
-    test_tx_gen.py
-    char_sink.py
-    ble_mac_decode.py
-    packet_detect.py
-    going_through.py
     ble_sync.py
     wave_mean.py
     packet_sink.py DESTINATION ${GR_PYTHON_DIR}/bluetoothLE
@@ -51,11 +46,6 @@ include(GrTest)
 set(GR_TEST_TARGET_DEPS gnuradio-bluetoothLE)
 set(GR_TEST_PYTHON_DIRS ${CMAKE_BINARY_DIR}/swig)
 GR_ADD_TEST(qa_ble_rf_sig_gen ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_ble_rf_sig_gen.py)
-GR_ADD_TEST(qa_test_tx_gen ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_test_tx_gen.py)
-GR_ADD_TEST(qa_char_sink ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_char_sink.py)
-GR_ADD_TEST(qa_ble_mac_decode ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_ble_mac_decode.py)
-GR_ADD_TEST(qa_packet_detect ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_packet_detect.py)
-GR_ADD_TEST(qa_going_through ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_going_through.py)
 GR_ADD_TEST(qa_ble_sync ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_ble_sync.py)
 GR_ADD_TEST(qa_wave_mean ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_wave_mean.py)
 GR_ADD_TEST(qa_packet_sink ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_packet_sink.py)

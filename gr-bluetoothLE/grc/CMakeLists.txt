@@ -20,12 +20,12 @@
 
 install(FILES
     bluetoothLE_ble_rf_sig_gen.block.yml
-    bluetoothLE_test_tx_gen.block.yml
-    bluetoothLE_fix_tx_source.block.yml
-    bluetoothLE_char_sink.block.yml
-    bluetoothLE_ble_mac_decode.block.yml
-    bluetoothLE_packet_detect.block.yml
-    bluetoothLE_going_through.block.yml
+    #bluetoothLE_test_tx_gen.block.yml
+    #bluetoothLE_fix_tx_source.block.yml
+    #bluetoothLE_char_sink.block.yml
+    #bluetoothLE_ble_mac_decode.block.yml
+    #bluetoothLE_packet_detect.block.yml
+    #bluetoothLE_going_through.block.yml
     bluetoothLE_ble_sync.block.yml
     bluetoothLE_wave_mean.block.yml
     bluetoothLE_packet_sink.block.yml DESTINATION share/gnuradio/grc/blocks
