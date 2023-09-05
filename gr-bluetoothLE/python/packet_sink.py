@@ -61,8 +61,6 @@ class packet_sink(gr.basic_block):
                     if self.preamble_window == self.PREAMBLE_BYTE:
                         # We have detect the preamble and adv_address, go to get header
                         self.curr_statue = 1
-                        print(f"Preamble: {format(self.preamble_window, 'x')}")
-                        print(f"Detected Start")
                         break
             elif self.curr_statue == 1:
                 while i < _len:
@@ -72,13 +70,10 @@ class packet_sink(gr.basic_block):
                     i += 1
                     self.d_header_len += 1
                     if self.d_header_len == self.HEADER_LEN:
-                        print(f"Header Info: {format(self.header_info, 'x')}")
                         self.header_info &= self.HEADER_MASK
                         self.pdu_len = self.header_info & self.PDU_LEN_MASK
                         self.pdu_len = int('{:08b}'.format(self.pdu_len)[::-1], 2)
                         self.curr_statue = 2
-                        print(f"Header: {format(self.header_info, 'x')}")
-                        print(f"PDU Length: {self.pdu_len} Bytes")
                         break
             else:
                 while i < _len:
