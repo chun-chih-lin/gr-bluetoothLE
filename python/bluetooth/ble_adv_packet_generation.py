@@ -7,6 +7,7 @@ import os.path
 import matplotlib.pyplot as plt
 
 from os import system as os_system
+import time
 
 r = os_system('cls')
 if r != 0:
@@ -148,23 +149,22 @@ def GMSK_Mod(bitArray, sps=8, modIndex=17, pulseLen=1):
 	i_sig = [np.cos(s) for s in c_t]
 	q_sig = [-np.sin(s) for s in c_t]
 
-	# fig = plt.figure(figsize=(10, 7))
-	# fig.add_subplot(4, 1, 1)
-	# plt.plot(g_filter_odd)
-	# plt.plot(g_filter_even)
-	# plt.xlim((1, 50))
+	fig = plt.figure(figsize=(10, 7))
+	fig.add_subplot(4, 1, 1)
+	plt.plot(g_filter_odd)
+	plt.plot(g_filter_even)
+	plt.xlim((1, 50))
 
-	# fig.add_subplot(4, 1, 2)
-	# plt.plot(b_t)
+	fig.add_subplot(4, 1, 2)
+	plt.plot(b_t)
 
-	# fig.add_subplot(4, 1, 3)
-	# plt.plot(c_t)
+	fig.add_subplot(4, 1, 3)
+	plt.plot(c_t)
 
 	return np.array([x+1j*y for x, y in zip(i_sig, q_sig)]), i_sig, q_sig, fig
 	
 def qfunc(x):
 	return 0.5-0.5*special.erf(x/np.sqrt(2))
-
 
 # ==========================================================
 def main():
@@ -174,6 +174,8 @@ def main():
 	message_bytes = '0123456789ABCDEF'		#16
 	# message_bytes = '5513e6c5f16a54dc'		#16
 
+	# ----------------------------------------------
+	generate_wave_time_start = round(time.time()*1000)
 	payload_bits, payload_len = generate_payload(adv_address, message_bytes)
 	header = generate_header(payload_len)
 	ttl_pdu = f"{header}{payload_bits}"
@@ -183,19 +185,23 @@ def main():
 
 	phy_bits = generate_phy_frame(get_preamble(), get_access_address(), ttl_pdu_crc_ary)
 	waveform, i_v, q_v, fig = GMSK_Mod(phy_bits)
+	generate_wave_time_end = round(time.time()*1000)
+	print(f"Old total generate time: {generate_wave_time_end-generate_wave_time_start}")
+	print("----------------------------------------------")
+	# ----------------------------------------------
 
 	# np.save("numpy_gen_tx.npy", waveform)
 	matlab_gen_tx = io.loadmat("MyGMSK_0830.mat")
 	matlab_gen_tx = matlab_gen_tx["my_wave"]
 	# print(f"{matlab_gen_tx = }")
 
-	# fig.add_subplot(4, 1, 4)
-	# plt.plot(waveform.real, 'b-')
-	# plt.plot(waveform.imag, 'r-')
+	fig.add_subplot(4, 1, 4)
+	plt.plot(waveform.real, 'b-')
+	plt.plot(waveform.imag, 'r-')
 
-	# plt.plot(matlab_gen_tx.real, 'b-.')
-	# plt.plot(matlab_gen_tx.imag, 'r-.')
-	# plt.xlim((1, 50))
+	plt.plot(matlab_gen_tx.real, 'b-.')
+	plt.plot(matlab_gen_tx.imag, 'r-.')
+	plt.xlim((1, 50))
 	# plt.show()
 	pass
 
