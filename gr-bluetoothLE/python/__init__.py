@@ -49,4 +49,5 @@ from .ble_rf_sig_gen import ble_rf_sig_gen
 from .ble_sync import ble_sync
 from .wave_mean import wave_mean
 from .packet_sink import packet_sink
+from .source_test import source_test
 #

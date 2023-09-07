@@ -30,9 +30,9 @@ from gnuradio import gr
 
 pdu_message = ""
 
-class ble_rf_sig_gen(gr.basic_block):
+class ble_rf_sig_gen(gr.sync_block):
     def __init__(self):
-        gr.basic_block.__init__(self,
+        gr.sync_block.__init__(self,
             name="ble_rf_sig_gen",
             in_sig=None,
             out_sig=[np.complex64])
@@ -154,7 +154,6 @@ class ble_rf_sig_gen(gr.basic_block):
     # -----------------------------------
     # Modulation
     def GMSK_Mod(self, bitArray, sps=8, modIndex=17, pulseLen=1):
-        # gauss_filter = self.get_gaussian_filter(bandwidthBitPeriodProduct=0.5, samplePerSymbol=8)
         nrz_bits = self.bit_to_nrz(bitArray)
 
         odd_bits = self.upsample_bits(nrz_bits[0::2], upsample_v=sps*2)
@@ -168,7 +167,7 @@ class ble_rf_sig_gen(gr.basic_block):
 
         i_sig = [np.cos(s) for s in c_t]
         q_sig = [-np.sin(s) for s in c_t]
-        return np.array([x+1j*y for x, y in zip(i_sig, q_sig)]), i_sig, q_sig
+        return np.array([x+1j*y for x, y in zip(i_sig, q_sig)])
         
     def qfunc(self, x):
         return 0.5-0.5*special.erf(x/np.sqrt(2))
@@ -196,20 +195,20 @@ class ble_rf_sig_gen(gr.basic_block):
             ttl_pdu_crc_ary = self.bit_to_array(ttl_pdu_crc, len(ttl_pdu)+self.CRC_LEN)
 
             phy_bits = self.generate_phy_frame(self.get_preamble(), self.get_access_address(), ttl_pdu_crc_ary)
-            print(f"phy_bits: {phy_bits}")
-            waveform, i_v, q_v = self.GMSK_Mod(phy_bits)
-            
-            self.waveform = waveform
+            # print(f"phy_bits: {phy_bits}")
+            self.waveform = self.GMSK_Mod(phy_bits)
         else:
             pdu_message = ""
             print("The input is invalid. Not hex.")
 
+    """
     def forecast(self, noutput_items, ninput_items_required):
         #setup size of input_items[i] for work call
         for i in range(len(ninput_items_required)):
             ninput_items_required[i] = noutput_items
+    """
 
-    def general_work(self, input_items, output_items):
+    def work(self, input_items, output_items):
         global pdu_message
         _len = len(pdu_message)
         out = output_items[0]
@@ -220,6 +219,7 @@ class ble_rf_sig_gen(gr.basic_block):
                     out[0:len_waveform] = self.waveform
                     pdu_message = ""
                     self.waveform = None
-                    return len_waveform
+                    return len(out)
+        #out[:] = np.zeros((len(out[:]), ))
         return 0
 

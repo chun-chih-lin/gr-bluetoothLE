@@ -35,7 +35,8 @@ GR_PYTHON_INSTALL(
     ble_rf_sig_gen.py
     ble_sync.py
     wave_mean.py
-    packet_sink.py DESTINATION ${GR_PYTHON_DIR}/bluetoothLE
+    packet_sink.py
+    source_test.py DESTINATION ${GR_PYTHON_DIR}/bluetoothLE
 )
 
 ########################################################################
@@ -49,3 +50,4 @@ GR_ADD_TEST(qa_ble_rf_sig_gen ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/q
 GR_ADD_TEST(qa_ble_sync ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_ble_sync.py)
 GR_ADD_TEST(qa_wave_mean ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_wave_mean.py)
 GR_ADD_TEST(qa_packet_sink ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_packet_sink.py)
+GR_ADD_TEST(qa_source_test ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/qa_source_test.py)
