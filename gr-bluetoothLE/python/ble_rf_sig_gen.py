@@ -26,6 +26,8 @@ import math
 import pmt
 import json
 from gnuradio import gr
+import time
+import datetime
 
 pdu_message = ""
 
@@ -55,6 +57,8 @@ class ble_rf_sig_gen(gr.sync_block):
         self.message_port_register_out(pmt.string_to_symbol("tx out"))
 
         self.waveform = None
+        self.tx_timestamp = datetime.datetime.now().microsecond
+        self.new_msg = 0
 
     # ==========================================================
     def crc24(self, data):
@@ -184,6 +188,7 @@ class ble_rf_sig_gen(gr.sync_block):
             return
         # print(f"pdu_message = {pdu_message}")
         if self.is_hex(pdu_message):
+            self.sent = 0
             # print("The input is valid")
             # pdu_message = "5513e6c5f16a54dc"
             adv_address = '1234567890AB'
@@ -197,6 +202,8 @@ class ble_rf_sig_gen(gr.sync_block):
             phy_bits = self.generate_phy_frame(self.get_preamble(), self.get_access_address(), ttl_pdu_crc_ary)
             # print(f"phy_bits: {phy_bits}")
             self.waveform = self.GMSK_Mod(phy_bits)
+            self.new_msg = 1
+            self.tx_timestamp = datetime.datetime.now().microsecond
         else:
             pdu_message = ""
             print("The input is invalid. Not hex.")
@@ -212,13 +219,19 @@ class ble_rf_sig_gen(gr.sync_block):
         global pdu_message
         _len = len(pdu_message)
         out = output_items[0]
-        if (_len > 0):
-            if self.waveform is not None:
-                len_waveform = len(self.waveform)
-                if len(out) >= len_waveform:
-                    out[0:len_waveform] = self.waveform
-                    pdu_message = ""
-                    self.waveform = None
-                    return len_waveform
-        return 0
+        if self.new_msg > 0:
+            len_waveform = len(self.waveform)
+            #if len(out) >= len_waveform:
+            out[:] = np.zeros((out.shape))
+            out[0:len_waveform] = self.waveform
+            pdu_message = ""
+            #return len_waveform
+            self.new_msg = 0
+            return len(out)
+        elif datetime.datetime.now().microsecond-self.tx_timestamp < 300:
+            return len(out)
+        else:
+            out[:] = np.zeros((out.shape))
+            return len(out)
+            pass
 
