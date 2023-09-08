@@ -186,7 +186,7 @@ def main():
 	ttl_pdu_crc_ary = bit_to_array(ttl_pdu_crc, len(ttl_pdu)+24)
 
 	phy_bits = generate_phy_frame(get_preamble(), get_access_address(), ttl_pdu_crc_ary)
-	print(f"{phy_bits = }")
+	print(f"{phy_bits = }, {len(phy_bits) = }")
 	waveform, i_v, q_v, fig = GMSK_Mod(phy_bits)
 	generate_wave_time_end = round(time.time()*1000)
 	print(f"Old total generate time: {generate_wave_time_end-generate_wave_time_start}")
@@ -205,7 +205,7 @@ def main():
 	plt.plot(matlab_gen_tx.real, 'b-.')
 	plt.plot(matlab_gen_tx.imag, 'r-.')
 	plt.xlim((1, 50))
-	plt.show()
+	# plt.show()
 	pass
 
 if __name__ == '__main__':
