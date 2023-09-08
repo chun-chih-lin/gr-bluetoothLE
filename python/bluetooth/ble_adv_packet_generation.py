@@ -2,7 +2,7 @@ import numpy as np
 import scipy
 import scipy.io as io
 from scipy import special
-from scipy import signal
+# from scipy import signal
 import os.path
 import matplotlib.pyplot as plt
 
@@ -140,8 +140,10 @@ def GMSK_Mod(bitArray, sps=8, modIndex=17, pulseLen=1):
 	odd_bits = upsample_bits(nrz_bits[0::2], upsample_v=sps*2)
 	even_bits = upsample_bits(nrz_bits[1::2], upsample_v=sps*2)
 
-	g_filter_odd = np.concatenate((signal.convolve(gauss_filter, odd_bits), np.zeros((sps, ))))
-	g_filter_even = np.concatenate((np.zeros((sps, )), signal.convolve(gauss_filter, even_bits)))
+	# g_filter_odd = np.concatenate((signal.convolve(gauss_filter, odd_bits), np.zeros((sps, ))))
+	g_filter_odd = np.concatenate((np.convolve(gauss_filter, odd_bits), np.zeros((sps, ))))
+	# g_filter_even = np.concatenate((np.zeros((sps, )), signal.convolve(gauss_filter, even_bits)))
+	g_filter_even = np.concatenate((np.zeros((sps, )), np.convolve(gauss_filter, even_bits)))
 
 	b_t = g_filter_odd + g_filter_even
 	c_t = np.array([np.sum(b_t[i:]) for i, v in enumerate(b_t)])
@@ -184,13 +186,14 @@ def main():
 	ttl_pdu_crc_ary = bit_to_array(ttl_pdu_crc, len(ttl_pdu)+24)
 
 	phy_bits = generate_phy_frame(get_preamble(), get_access_address(), ttl_pdu_crc_ary)
+	print(f"{phy_bits = }")
 	waveform, i_v, q_v, fig = GMSK_Mod(phy_bits)
 	generate_wave_time_end = round(time.time()*1000)
 	print(f"Old total generate time: {generate_wave_time_end-generate_wave_time_start}")
 	print("----------------------------------------------")
 	# ----------------------------------------------
 
-	# np.save("numpy_gen_tx.npy", waveform)
+	np.save("numpy_gen_tx.npy", waveform)
 	matlab_gen_tx = io.loadmat("MyGMSK_0830.mat")
 	matlab_gen_tx = matlab_gen_tx["my_wave"]
 	# print(f"{matlab_gen_tx = }")
@@ -202,7 +205,7 @@ def main():
 	plt.plot(matlab_gen_tx.real, 'b-.')
 	plt.plot(matlab_gen_tx.imag, 'r-.')
 	plt.xlim((1, 50))
-	# plt.show()
+	plt.show()
 	pass
 
 if __name__ == '__main__':
