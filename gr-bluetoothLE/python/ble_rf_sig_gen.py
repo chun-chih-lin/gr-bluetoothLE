@@ -22,8 +22,7 @@
 
 import numpy as np
 import scipy
-from scipy import special
-from scipy import signal
+import math
 import pmt
 import json
 from gnuradio import gr
@@ -59,12 +58,8 @@ class ble_rf_sig_gen(gr.sync_block):
 
     # ==========================================================
     def crc24(self, data):
-        # poly = 16778843
-        # poly_init = 0x555555
         data_int = int(data, 2)
         ori_data_len = len(data)
-        # crc_len = 24
-        # plot_idx = [1, 3, 4, 6, 9, 10]
         
         crc = self.POLY_INIT
         for i in range(ori_data_len-1, 0-1, -1):
@@ -159,18 +154,23 @@ class ble_rf_sig_gen(gr.sync_block):
         odd_bits = self.upsample_bits(nrz_bits[0::2], upsample_v=sps*2)
         even_bits = self.upsample_bits(nrz_bits[1::2], upsample_v=sps*2)
 
-        g_filter_odd = np.concatenate((signal.convolve(self.G_FILTER, odd_bits), np.zeros((sps, ))))
-        g_filter_even = np.concatenate((np.zeros((sps, )), signal.convolve(self.G_FILTER, even_bits)))
+        g_filter_odd = np.concatenate((np.convolve(self.G_FILTER, odd_bits), np.zeros((sps, ))))
+        g_filter_even = np.concatenate((np.zeros((sps, )), np.convolve(self.G_FILTER, even_bits)))
 
         b_t = g_filter_odd + g_filter_even
         c_t = np.array([np.sum(b_t[i:]) for i, v in enumerate(b_t)])
 
+        gmsk_wave = [np.cos(theta)-1j*np.sin(theta) for theta in c_t]
+        return gmsk_wave
+
+        """
         i_sig = [np.cos(s) for s in c_t]
         q_sig = [-np.sin(s) for s in c_t]
         return np.array([x+1j*y for x, y in zip(i_sig, q_sig)])
+        """
         
     def qfunc(self, x):
-        return 0.5-0.5*special.erf(x/np.sqrt(2))
+        return 0.5-0.5*math.erf(x/np.sqrt(2))
 
     # -----------------------------------
     def pdu_in(self, pdu):
@@ -219,7 +219,6 @@ class ble_rf_sig_gen(gr.sync_block):
                     out[0:len_waveform] = self.waveform
                     pdu_message = ""
                     self.waveform = None
-                    return len(out)
-        #out[:] = np.zeros((len(out[:]), ))
+                    return len_waveform
         return 0
 
