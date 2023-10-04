@@ -167,12 +167,6 @@ class ble_rf_sig_gen(gr.sync_block):
         gmsk_wave = [np.cos(theta)-1j*np.sin(theta) for theta in c_t]
         return gmsk_wave
 
-        """
-        i_sig = [np.cos(s) for s in c_t]
-        q_sig = [-np.sin(s) for s in c_t]
-        return np.array([x+1j*y for x, y in zip(i_sig, q_sig)])
-        """
-        
     def qfunc(self, x):
         return 0.5-0.5*math.erf(x/np.sqrt(2))
 
@@ -186,11 +180,8 @@ class ble_rf_sig_gen(gr.sync_block):
             pdu_message = pmt.symbol_to_string(pdu)
         else:
             return
-        # print(f"pdu_message = {pdu_message}")
         if self.is_hex(pdu_message):
             self.sent = 0
-            # print("The input is valid")
-            # pdu_message = "5513e6c5f16a54dc"
             adv_address = '1234567890AB'
             payload_bits, payload_len = self.generate_payload(adv_address, pdu_message)
             header = self.generate_header(payload_len)
@@ -199,20 +190,12 @@ class ble_rf_sig_gen(gr.sync_block):
             ttl_pdu_crc_ary = self.bit_to_array(ttl_pdu_crc, len(ttl_pdu)+self.CRC_LEN)
 
             phy_bits = self.generate_phy_frame(self.get_preamble(), self.get_access_address(), ttl_pdu_crc_ary)
-            # print(f"phy_bits: {phy_bits}")
             self.waveform = self.GMSK_Mod(phy_bits)
             self.new_msg = 1
             self.tx_timestamp = datetime.datetime.now().microsecond
         else:
             pdu_message = ""
             print("The input is invalid. Not hex.")
-
-    """
-    def forecast(self, noutput_items, ninput_items_required):
-        #setup size of input_items[i] for work call
-        for i in range(len(ninput_items_required)):
-            ninput_items_required[i] = noutput_items
-    """
 
     def work(self, input_items, output_items):
         global pdu_message
