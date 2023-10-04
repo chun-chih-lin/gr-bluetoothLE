@@ -52,6 +52,9 @@ class ble_rf_sig_gen(gr.sync_block):
         self.SPS = sps
         self.G_FILTER = self.get_gaussian_filter()
 
+        self.ADV_ADDR = '1234567890AB'
+        self.init_adv_address_to_bits()
+
         # 
         self.message_port_register_in(pmt.string_to_symbol("pdu in"))
         self.set_msg_handler(pmt.string_to_symbol("pdu in"), self.pdu_in)
@@ -91,13 +94,20 @@ class ble_rf_sig_gen(gr.sync_block):
 
     # ==========================================================
     # Generating packet details
-    def generate_payload(self, adv_address, message_bytes):
-        def adv_address_to_bits(hex_str):
-            output_bits = ""
-            for hex_seg in hex_str:
-                bit_seg = format(int(hex_seg, 16), 'b').zfill(4)
-                output_bits = output_bits + bit_seg
-            return output_bits[::-1]
+    def init_adv_address_to_bits(self):
+        output_bits = ""
+        for hex_seg in self.ADV_ADDR:
+            bit_seg = format(int(hex_seg, 16), 'b').zfill(4)
+            output_bits = output_bits + bit_seg
+        self.adv_addr_bits = output_bits[::-1]
+
+    def generate_payload(self, message_bytes):
+        # def adv_address_to_bits(hex_str):
+        #     output_bits = ""
+        #     for hex_seg in hex_str:
+        #         bit_seg = format(int(hex_seg, 16), 'b').zfill(4)
+        #         output_bits = output_bits + bit_seg
+        #     return output_bits[::-1]
 
         def pdu_data_to_bits(hex_str):
             output_bits = ""
@@ -106,10 +116,10 @@ class ble_rf_sig_gen(gr.sync_block):
                 output_bits = f"{output_bits}{combine[::-1]}"
             return output_bits
 
-        adv_address_bits = adv_address_to_bits(adv_address)
+        # adv_address_bits = adv_address_to_bits(self.ADV_ADDR)
         message_bytes_bits = pdu_data_to_bits(message_bytes)
 
-        payload_bits = f"{adv_address_bits}{message_bytes_bits}"
+        payload_bits = f"{self.adv_addr_bits}{message_bytes_bits}"
         payload_len = int(len(payload_bits)/8)
         return payload_bits, payload_len
 
@@ -182,8 +192,7 @@ class ble_rf_sig_gen(gr.sync_block):
             return
         if self.is_hex(pdu_message):
             self.sent = 0
-            adv_address = '1234567890AB'
-            payload_bits, payload_len = self.generate_payload(adv_address, pdu_message)
+            payload_bits, payload_len = self.generate_payload(pdu_message)
             header = self.generate_header(payload_len)
             ttl_pdu = f"{header}{payload_bits}"
             ttl_pdu_crc, crc = self.crc24(ttl_pdu)
