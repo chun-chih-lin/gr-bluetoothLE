@@ -49,6 +49,7 @@ class ble_rf_sig_gen(gr.sync_block):
 
         self.PREAMBLE = self.get_preamble()
         self.ACC_ADDR = self.get_access_address()
+        self.SPS = 8
         self.G_FILTER = self.get_gaussian_filter()
 
         # 
@@ -130,8 +131,8 @@ class ble_rf_sig_gen(gr.sync_block):
     def generate_phy_frame(self, preamble_bits, access_addr_bits, pdu_bits):
         return preamble_bits + access_addr_bits + pdu_bits
 
-    def get_gaussian_filter(self, bandwidthBitPeriodProduct=0.5, samplePerSymbol=8):
-        time_stamp = np.arange(-1, 1+1/samplePerSymbol, 1/samplePerSymbol)
+    def get_gaussian_filter(self, bandwidthBitPeriodProduct=0.5):
+        time_stamp = np.arange(-1, 1+1/self.SPS, 1/self.SPS)
         alpha = 2*np.pi*bandwidthBitPeriodProduct/np.sqrt(np.log(2))
         gauss_filter = np.array([self.qfunc(alpha*(2*t - bandwidthBitPeriodProduct)) - self.qfunc(alpha*(2*t + bandwidthBitPeriodProduct)) for t in time_stamp])
         K = np.pi/2/np.sum(gauss_filter)/(2*bandwidthBitPeriodProduct)
@@ -140,7 +141,7 @@ class ble_rf_sig_gen(gr.sync_block):
     def bit_to_nrz(self, bits):
         return np.array([1 if b > 0 else -1 for b in bits])
 
-    def upsample_bits(self, bits, upsample_v=16):
+    def upsample_bits(self, bits, upsample_v):
         upsampled_bits = np.zeros((bits.shape[0]*upsample_v, ))
         for i, v in enumerate(bits):
             upsampled_bits[i*upsample_v] = v
@@ -151,14 +152,14 @@ class ble_rf_sig_gen(gr.sync_block):
 
     # -----------------------------------
     # Modulation
-    def GMSK_Mod(self, bitArray, sps=8, modIndex=17, pulseLen=1):
+    def GMSK_Mod(self, bitArray, modIndex=17, pulseLen=1):
         nrz_bits = self.bit_to_nrz(bitArray)
 
-        odd_bits = self.upsample_bits(nrz_bits[0::2], upsample_v=sps*2)
-        even_bits = self.upsample_bits(nrz_bits[1::2], upsample_v=sps*2)
+        odd_bits = self.upsample_bits(nrz_bits[0::2], upsample_v=self.SPS*2)
+        even_bits = self.upsample_bits(nrz_bits[1::2], upsample_v=self.SPS*2)
 
-        g_filter_odd = np.concatenate((np.convolve(self.G_FILTER, odd_bits), np.zeros((sps, ))))
-        g_filter_even = np.concatenate((np.zeros((sps, )), np.convolve(self.G_FILTER, even_bits)))
+        g_filter_odd = np.concatenate((np.convolve(self.G_FILTER, odd_bits), np.zeros((self.SPS, ))))
+        g_filter_even = np.concatenate((np.zeros((self.SPS, )), np.convolve(self.G_FILTER, even_bits)))
 
         b_t = g_filter_odd + g_filter_even
         c_t = np.array([np.sum(b_t[i:]) for i, v in enumerate(b_t)])

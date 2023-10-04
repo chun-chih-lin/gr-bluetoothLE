@@ -151,9 +151,7 @@ def GMSK_Mod(bitArray, sps=8, modIndex=17, pulseLen=1):
 	odd_bits = upsample_bits(nrz_bits[0::2], upsample_v=sps*2)
 	even_bits = upsample_bits(nrz_bits[1::2], upsample_v=sps*2)
 
-	# g_filter_odd = np.concatenate((signal.convolve(gauss_filter, odd_bits), np.zeros((sps, ))))
 	g_filter_odd = np.concatenate((np.convolve(gauss_filter, odd_bits), np.zeros((sps, ))))
-	# g_filter_even = np.concatenate((np.zeros((sps, )), signal.convolve(gauss_filter, even_bits)))
 	g_filter_even = np.concatenate((np.zeros((sps, )), np.convolve(gauss_filter, even_bits)))
 
 	b_t = g_filter_odd + g_filter_even
