@@ -78,8 +78,8 @@ class ble_rf_sig_gen(gr.sync_block):
         crc_append = data_int << 24 | crc
         return crc_append, crc
 
-    def hex_to_bits(self, hex_str, bit_len=4):
-        return format(int(hex_str, 16), 'b').zfill(bit_len)
+    # def hex_to_bits(self, hex_str, bit_len=4):
+    #     return format(int(hex_str, 16), 'b').zfill(bit_len)
 
     def is_hex(self, msg):
         try:
@@ -101,9 +101,7 @@ class ble_rf_sig_gen(gr.sync_block):
         def pdu_data_to_bits(hex_str):
             output_bits = ""
             for i in range(int(len(hex_str)/2)):
-                hex_odd = hex_str[2*i]
-                hex_even = hex_str[2*i+1]
-                combine = self.hex_to_bits(hex_odd) + self.hex_to_bits(hex_even)
+                combine = format(int(hex_str[2*i], 16), 'b').zfill(4) + format(int(hex_str[2*i+1], 16), 'b').zfill(4)
                 output_bits = f"{output_bits}{combine[::-1]}"
             return output_bits
 
