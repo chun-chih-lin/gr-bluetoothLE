@@ -195,7 +195,6 @@ class ble_rf_sig_gen(gr.sync_block):
             payload_bits, payload_len = self.generate_payload(adv_address, pdu_message)
             header = self.generate_header(payload_len)
             ttl_pdu = f"{header}{payload_bits}"
-            ttl_pdu_bytes = list(int(ttl_pdu, 2).to_bytes(len(ttl_pdu) // 8, 'big'))
             ttl_pdu_crc, crc = self.crc24(ttl_pdu)
             ttl_pdu_crc_ary = self.bit_to_array(ttl_pdu_crc, len(ttl_pdu)+self.CRC_LEN)
 
