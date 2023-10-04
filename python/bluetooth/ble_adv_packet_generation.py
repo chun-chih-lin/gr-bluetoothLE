@@ -24,9 +24,11 @@ def load_template_signal():
 	return np.array(load_mat)
 
 def crc24(data):
+	print(f"crc input: {data}, {type(data)}")
 	poly = 16778843
 	poly_init = 0x555555
 	data_int = int(data, 2)
+	print(f"crc data_int: {data_int}, {type(data_int)}")
 	ori_data_len = len(data)
 	crc_len = 24
 	# print(f"poly     : {format(poly, f'0{crc_len}b')}")
@@ -56,11 +58,21 @@ def hex_to_bits(hex_str, bit_len=4):
 # ==========================================================
 # Generating packet details
 def generate_payload(adv_address, message_bytes):
+	def reverse_bits_seq(dec_v, n_bits):
+		ret = 0
+		for i in range(n_bits):
+			ret <<= 1
+			ret |= dec_v & 1
+			dec_v >>= 1
+		return ret
+
 	def adv_address_to_bits(hex_str):
 		output_bits = ""
 		for hex_seg in hex_str:
 			bit_seg = format(int(hex_seg, 16), 'b').zfill(4)
+			hex_to_dec = int(hex_seg, 16)
 			output_bits = output_bits + bit_seg
+
 		return output_bits[::-1]
 
 	def pdu_data_to_bits(hex_str):
@@ -74,7 +86,6 @@ def generate_payload(adv_address, message_bytes):
 
 	adv_address_bits = adv_address_to_bits(adv_address)
 	message_bytes_bits = pdu_data_to_bits(message_bytes)
-
 	payload_bits = f"{adv_address_bits}{message_bytes_bits}"
 	payload_len = int(len(payload_bits)/8)
 	return payload_bits, payload_len
@@ -181,12 +192,12 @@ def main():
 	payload_bits, payload_len = generate_payload(adv_address, message_bytes)
 	header = generate_header(payload_len)
 	ttl_pdu = f"{header}{payload_bits}"
-	ttl_pdu_bytes = list(int(ttl_pdu, 2).to_bytes(len(ttl_pdu) // 8, 'big'))
+	# ttl_pdu_bytes = list(int(ttl_pdu, 2).to_bytes(len(ttl_pdu) // 8, 'big'))
 	ttl_pdu_crc, crc = crc24(ttl_pdu)
 	ttl_pdu_crc_ary = bit_to_array(ttl_pdu_crc, len(ttl_pdu)+24)
 
 	phy_bits = generate_phy_frame(get_preamble(), get_access_address(), ttl_pdu_crc_ary)
-	print(f"{phy_bits = }, {len(phy_bits) = }")
+	# print(f"{phy_bits = }, {len(phy_bits) = }")
 	waveform, i_v, q_v, fig = GMSK_Mod(phy_bits)
 	generate_wave_time_end = round(time.time()*1000)
 	print(f"Old total generate time: {generate_wave_time_end-generate_wave_time_start}")

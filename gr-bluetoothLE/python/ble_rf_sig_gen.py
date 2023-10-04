@@ -118,6 +118,7 @@ class ble_rf_sig_gen(gr.sync_block):
         rfu = '0'
         channel_selection = '0'
         pdu_length = bin(payload_len).replace("0b", "").zfill(8)
+        # 0000 0010 xxxx xxxx
         return f"{self.PDU_TYPE_CODE}{rfu}{channel_selection}{self.TX_ADDR}{self.RX_ADDR}{pdu_length[::-1]}"
 
     # ==========================================================
