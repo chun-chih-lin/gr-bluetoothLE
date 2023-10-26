@@ -4,9 +4,9 @@ class RedisObject(object):
     """docstring for RedisObject"""
     def __init__(self, agent_name, subprefix, agentkey):
         super(RedisObject, self).__init__()
+        print(f"Initialing Redis for {agent_name}...")
 
         self.agent_name = agent_name
-        print(f"Initialing Redis for {agent_name}...")
         
         self.subprefix = subprefix
         self.agentkey = agentkey
