@@ -4,7 +4,7 @@ category: '[bluetoothLE]'
 
 templates:
   imports: import bluetoothLE
-  make: bluetoothLE.ble_rf_sig_gen(${sps})
+  make: bluetoothLE.ble_rf_sig_gen(${sps}, ${adv_addr})
 
 #  Make one 'parameters' list entry for every parameter you want settable from the GUI.
 #     Keys include:
@@ -17,6 +17,10 @@ parameters:
   label: SamplePerSymbol
   dtype: float
   default: '8'
+- id: adv_addr
+  label: AdvAddress
+  dtype: 'string'
+  default: '1234567890AB'
 
 #  Make one 'inputs' list entry per input and one 'outputs' list entry per output.
 #  Keys include:

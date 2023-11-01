@@ -63,7 +63,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [896, 436.0]
+    coordinate: [1048, 476.0]
     rotation: 0
     state: enabled
 - name: gain
@@ -78,7 +78,7 @@ blocks:
     start: '0'
     step: '0.001'
     stop: '1'
-    value: '0.52'
+    value: '0.07'
     widget: counter_slider
   states:
     bus_sink: false
@@ -111,13 +111,46 @@ blocks:
     start: 1e6
     step: 1e6
     stop: 20e6
-    value: 8e6
+    value: 4e6
     widget: counter_slider
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1016, 28.0]
+    coordinate: [760, 28.0]
+    rotation: 0
+    state: true
+- name: sdr_serial_1
+  id: variable
+  parameters:
+    comment: ''
+    value: '"serial=327124F"'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [336, 244.0]
+    rotation: 0
+    state: true
+- name: tx_gain
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: ''
+    label: ''
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '0.001'
+    stop: '1'
+    value: '0.7'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [904, 476.0]
     rotation: 0
     state: true
 - name: blocks_char_to_float_0
@@ -136,7 +169,7 @@ blocks:
     bus_structure: null
     coordinate: [984, 180.0]
     rotation: 0
-    state: disabled
+    state: enabled
 - name: blocks_file_source_0
   id: blocks_file_source
   parameters:
@@ -170,7 +203,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1352, 184.0]
+    coordinate: [480, 408.0]
     rotation: 0
     state: disabled
 - name: blocks_message_debug_0_0
@@ -184,22 +217,24 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [480, 408.0]
+    coordinate: [1320, 224.0]
     rotation: 0
     state: enabled
 - name: bluetoothLE_ble_rf_sig_gen_0
   id: bluetoothLE_ble_rf_sig_gen
   parameters:
+    adv_addr: '11'
     affinity: ''
     alias: ''
     comment: ''
     maxoutbuf: '0'
     minoutbuf: '0'
+    sps: '4'
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [480, 360.0]
+    coordinate: [480, 348.0]
     rotation: 0
     state: enabled
 - name: bluetoothLE_packet_sink_0
@@ -216,7 +251,7 @@ blocks:
     bus_structure: null
     coordinate: [1152, 184.0]
     rotation: 0
-    state: disabled
+    state: enabled
 - name: digital_gmsk_demod_0
   id: digital_gmsk_demod
   parameters:
@@ -230,7 +265,7 @@ blocks:
     minoutbuf: '0'
     mu: '0.5'
     omega_relative_limit: '0.005'
-    samples_per_symbol: '8'
+    samples_per_symbol: '4'
     verbose: 'False'
   states:
     bus_sink: false
@@ -238,25 +273,33 @@ blocks:
     bus_structure: null
     coordinate: [760, 148.0]
     rotation: 0
-    state: disabled
-- name: pydatabase_redis_source_0
-  id: pydatabase_redis_source
+    state: enabled
+- name: drl_ble_sink_0
+  id: drl_ble_sink
   parameters:
     affinity: ''
     alias: ''
     comment: ''
-    db_ch: channel_1
-    db_host: localhost
-    db_idx: '0'
-    db_port: '6379'
-    debug: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1320, 184.0]
+    rotation: 0
+    state: true
+- name: drl_redis_source_0
+  id: drl_redis_source
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
     maxoutbuf: '0'
     minoutbuf: '0'
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [200, 324.0]
+    coordinate: [232, 360.0]
     rotation: 0
     state: enabled
 - name: qtgui_time_sink_x_0_0_0_0_0_0
@@ -353,9 +396,9 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [760, 436.0]
+    coordinate: [760, 468.0]
     rotation: 0
-    state: enabled
+    state: disabled
 - name: uhd_usrp_sink_0
   id: uhd_usrp_sink
   parameters:
@@ -468,8 +511,8 @@ blocks:
     clock_source7: ''
     comment: ''
     dev_addr: '""'
-    dev_args: ''
-    gain0: gain
+    dev_args: sdr_serial_1
+    gain0: tx_gain
     gain1: '0'
     gain10: '0'
     gain11: '0'
@@ -630,7 +673,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [768, 292.0]
+    coordinate: [784, 284.0]
     rotation: 0
     state: enabled
 - name: uhd_usrp_source_1
@@ -702,7 +745,7 @@ blocks:
     bw7: '0'
     bw8: '0'
     bw9: '0'
-    center_freq0: 2440e6
+    center_freq0: 2420e6
     center_freq1: '0'
     center_freq10: '0'
     center_freq11: '0'
@@ -808,8 +851,8 @@ blocks:
     dc_offs_enb7: default
     dc_offs_enb8: default
     dc_offs_enb9: default
-    dev_addr: '""'
-    dev_args: ''
+    dev_addr: ''
+    dev_args: sdr_serial_1
     gain0: gain
     gain1: '0'
     gain10: '0'
@@ -1066,9 +1109,9 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [472, 140.0]
+    coordinate: [472, 132.0]
     rotation: 0
-    state: disabled
+    state: enabled
 
 connections:
 - [blocks_char_to_float_0, '0', bluetoothLE_packet_sink_0, '0']
@@ -1076,10 +1119,11 @@ connections:
 - [blocks_file_source_0, '0', uhd_usrp_sink_0, '0']
 - [bluetoothLE_ble_rf_sig_gen_0, '0', qtgui_time_sink_x_0_0_0_0_0_0, '0']
 - [bluetoothLE_ble_rf_sig_gen_0, '0', uhd_usrp_sink_0, '0']
-- [bluetoothLE_packet_sink_0, out, blocks_message_debug_0, print]
+- [bluetoothLE_packet_sink_0, out, blocks_message_debug_0_0, print]
+- [bluetoothLE_packet_sink_0, out, drl_ble_sink_0, pdu]
 - [digital_gmsk_demod_0, '0', blocks_char_to_float_0, '0']
-- [pydatabase_redis_source_0, pdu, blocks_message_debug_0_0, print]
-- [pydatabase_redis_source_0, pdu, bluetoothLE_ble_rf_sig_gen_0, pdu in]
+- [drl_redis_source_0, ble, blocks_message_debug_0, print]
+- [drl_redis_source_0, ble, bluetoothLE_ble_rf_sig_gen_0, pdu in]
 - [uhd_usrp_source_1, '0', digital_gmsk_demod_0, '0']
 
 metadata:

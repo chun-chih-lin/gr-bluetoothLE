@@ -32,7 +32,7 @@ import datetime
 pdu_message = ""
 
 class ble_rf_sig_gen(gr.sync_block):
-    def __init__(self, sps):
+    def __init__(self, sps, adv_addr):
         gr.sync_block.__init__(self,
             name="ble_rf_sig_gen",
             in_sig=None,
@@ -52,7 +52,7 @@ class ble_rf_sig_gen(gr.sync_block):
         self.SPS = sps
         self.G_FILTER = self.get_gaussian_filter()
 
-        self.ADV_ADDR = '1234567890AB'
+        self.ADV_ADDR = adv_addr
         self.init_adv_address_to_bits()
 
         # 

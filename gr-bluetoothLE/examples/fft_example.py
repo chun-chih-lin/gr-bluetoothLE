@@ -21,15 +21,14 @@ if __name__ == '__main__':
         except:
             print("Warning: failed to XInitThreads()")
 
-from PyQt5 import Qt
-from gnuradio import qtgui
-from gnuradio.filter import firdes
-import sip
 from gnuradio import blocks
+from gnuradio import digital
 from gnuradio import gr
+from gnuradio.filter import firdes
 from gnuradio.fft import window
 import sys
 import signal
+from PyQt5 import Qt
 from argparse import ArgumentParser
 from gnuradio.eng_arg import eng_float, intx
 from gnuradio import eng_notation
@@ -38,7 +37,7 @@ import time
 from gnuradio.qtgui import Range, RangeWidget
 from PyQt5 import QtCore
 import bluetoothLE
-import pydatabase
+import drl
 
 
 
@@ -80,25 +79,45 @@ class fft_example(gr.top_block, Qt.QWidget):
         ##################################################
         # Variables
         ##################################################
-        self.samp_rate = samp_rate = 8e6
-        self.gain = gain = 0.52
+        self.tx_gain = tx_gain = 0.7
+        self.sdr_serial_1 = sdr_serial_1 = "serial=327124F"
+        self.samp_rate = samp_rate = 4e6
+        self.gain = gain = 0.07
         self.freq = freq = 2410e6
 
         ##################################################
         # Blocks
         ##################################################
 
-        self._samp_rate_range = Range(1e6, 20e6, 1e6, 8e6, 200)
+        self._tx_gain_range = Range(0, 1, 0.001, 0.7, 200)
+        self._tx_gain_win = RangeWidget(self._tx_gain_range, self.set_tx_gain, "'tx_gain'", "counter_slider", float, QtCore.Qt.Horizontal)
+        self.top_layout.addWidget(self._tx_gain_win)
+        self._samp_rate_range = Range(1e6, 20e6, 1e6, 4e6, 200)
         self._samp_rate_win = RangeWidget(self._samp_rate_range, self.set_samp_rate, "'samp_rate'", "counter_slider", float, QtCore.Qt.Horizontal)
         self.top_layout.addWidget(self._samp_rate_win)
-        self._gain_range = Range(0, 1, 0.001, 0.52, 200)
+        self._gain_range = Range(0, 1, 0.001, 0.07, 200)
         self._gain_win = RangeWidget(self._gain_range, self.set_gain, "'gain'", "counter_slider", float, QtCore.Qt.Horizontal)
         self.top_layout.addWidget(self._gain_win)
         self._freq_range = Range(2400e6, 2480e6, 5e6, 2410e6, 200)
         self._freq_win = RangeWidget(self._freq_range, self.set_freq, "'freq'", "counter_slider", float, QtCore.Qt.Horizontal)
         self.top_layout.addWidget(self._freq_win)
+        self.uhd_usrp_source_1 = uhd.usrp_source(
+            ",".join(('', sdr_serial_1)),
+            uhd.stream_args(
+                cpu_format="fc32",
+                args='',
+                channels=list(range(0,1)),
+            ),
+        )
+        self.uhd_usrp_source_1.set_samp_rate(samp_rate)
+        # No synchronization enforced.
+
+        self.uhd_usrp_source_1.set_center_freq(2420e6, 0)
+        self.uhd_usrp_source_1.set_antenna("RX2", 0)
+        self.uhd_usrp_source_1.set_bandwidth(samp_rate, 0)
+        self.uhd_usrp_source_1.set_normalized_gain(gain, 0)
         self.uhd_usrp_sink_0 = uhd.usrp_sink(
-            ",".join(("", '')),
+            ",".join(("", sdr_serial_1)),
             uhd.stream_args(
                 cpu_format="fc32",
                 args='',
@@ -112,70 +131,32 @@ class fft_example(gr.top_block, Qt.QWidget):
         self.uhd_usrp_sink_0.set_center_freq(freq, 0)
         self.uhd_usrp_sink_0.set_antenna("TX/RX", 0)
         self.uhd_usrp_sink_0.set_bandwidth(samp_rate, 0)
-        self.uhd_usrp_sink_0.set_normalized_gain(gain, 0)
-        self.qtgui_time_sink_x_0_0_0_0_0_0 = qtgui.time_sink_c(
-            2000, #size
-            1, #samp_rate
-            "TX Waveform", #name
-            1, #number of inputs
-            None # parent
-        )
-        self.qtgui_time_sink_x_0_0_0_0_0_0.set_update_time(0.10)
-        self.qtgui_time_sink_x_0_0_0_0_0_0.set_y_axis(-1, 1)
-
-        self.qtgui_time_sink_x_0_0_0_0_0_0.set_y_label('Amplitude', "")
-
-        self.qtgui_time_sink_x_0_0_0_0_0_0.enable_tags(True)
-        self.qtgui_time_sink_x_0_0_0_0_0_0.set_trigger_mode(qtgui.TRIG_MODE_FREE, qtgui.TRIG_SLOPE_POS, 0.0, 0, 0, "")
-        self.qtgui_time_sink_x_0_0_0_0_0_0.enable_autoscale(False)
-        self.qtgui_time_sink_x_0_0_0_0_0_0.enable_grid(False)
-        self.qtgui_time_sink_x_0_0_0_0_0_0.enable_axis_labels(True)
-        self.qtgui_time_sink_x_0_0_0_0_0_0.enable_control_panel(False)
-        self.qtgui_time_sink_x_0_0_0_0_0_0.enable_stem_plot(False)
-
-
-        labels = ['Signal 1', 'Signal 2', 'Signal 3', 'Signal 4', 'Signal 5',
-            'Signal 6', 'Signal 7', 'Signal 8', 'Signal 9', 'Signal 10']
-        widths = [1, 1, 1, 1, 1,
-            1, 1, 1, 1, 1]
-        colors = ['blue', 'red', 'green', 'black', 'cyan',
-            'magenta', 'yellow', 'dark red', 'dark green', 'dark blue']
-        alphas = [1.0, 1.0, 1.0, 1.0, 1.0,
-            1.0, 1.0, 1.0, 1.0, 1.0]
-        styles = [1, 1, 1, 1, 1,
-            1, 1, 1, 1, 1]
-        markers = [-1, -1, -1, -1, -1,
-            -1, -1, -1, -1, -1]
-
-
-        for i in range(2):
-            if len(labels[i]) == 0:
-                if (i % 2 == 0):
-                    self.qtgui_time_sink_x_0_0_0_0_0_0.set_line_label(i, "Re{{Data {0}}}".format(i/2))
-                else:
-                    self.qtgui_time_sink_x_0_0_0_0_0_0.set_line_label(i, "Im{{Data {0}}}".format(i/2))
-            else:
-                self.qtgui_time_sink_x_0_0_0_0_0_0.set_line_label(i, labels[i])
-            self.qtgui_time_sink_x_0_0_0_0_0_0.set_line_width(i, widths[i])
-            self.qtgui_time_sink_x_0_0_0_0_0_0.set_line_color(i, colors[i])
-            self.qtgui_time_sink_x_0_0_0_0_0_0.set_line_style(i, styles[i])
-            self.qtgui_time_sink_x_0_0_0_0_0_0.set_line_marker(i, markers[i])
-            self.qtgui_time_sink_x_0_0_0_0_0_0.set_line_alpha(i, alphas[i])
-
-        self._qtgui_time_sink_x_0_0_0_0_0_0_win = sip.wrapinstance(self.qtgui_time_sink_x_0_0_0_0_0_0.qwidget(), Qt.QWidget)
-        self.top_layout.addWidget(self._qtgui_time_sink_x_0_0_0_0_0_0_win)
-        self.pydatabase_redis_source_0 = pydatabase.redis_source('channel_1', 6379, 'localhost', 0, False)
-        self.bluetoothLE_ble_rf_sig_gen_0 = bluetoothLE.ble_rf_sig_gen()
+        self.uhd_usrp_sink_0.set_normalized_gain(tx_gain, 0)
+        self.drl_redis_source_0 = drl.redis_source()
+        self.drl_ble_sink_0 = drl.ble_sink()
+        self.digital_gmsk_demod_0 = digital.gmsk_demod(
+            samples_per_symbol=4,
+            gain_mu=0.175,
+            mu=0.5,
+            omega_relative_limit=0.005,
+            freq_error=0.0,
+            verbose=False,log=False)
+        self.bluetoothLE_packet_sink_0 = bluetoothLE.packet_sink()
+        self.bluetoothLE_ble_rf_sig_gen_0 = bluetoothLE.ble_rf_sig_gen(4, '11')
         self.blocks_message_debug_0_0 = blocks.message_debug(True)
+        self.blocks_char_to_float_0 = blocks.char_to_float(1, 1)
 
 
         ##################################################
         # Connections
         ##################################################
-        self.msg_connect((self.pydatabase_redis_source_0, 'pdu'), (self.blocks_message_debug_0_0, 'print'))
-        self.msg_connect((self.pydatabase_redis_source_0, 'pdu'), (self.bluetoothLE_ble_rf_sig_gen_0, 'pdu in'))
-        self.connect((self.bluetoothLE_ble_rf_sig_gen_0, 0), (self.qtgui_time_sink_x_0_0_0_0_0_0, 0))
+        self.msg_connect((self.bluetoothLE_packet_sink_0, 'out'), (self.blocks_message_debug_0_0, 'print'))
+        self.msg_connect((self.bluetoothLE_packet_sink_0, 'out'), (self.drl_ble_sink_0, 'pdu'))
+        self.msg_connect((self.drl_redis_source_0, 'ble'), (self.bluetoothLE_ble_rf_sig_gen_0, 'pdu in'))
+        self.connect((self.blocks_char_to_float_0, 0), (self.bluetoothLE_packet_sink_0, 0))
         self.connect((self.bluetoothLE_ble_rf_sig_gen_0, 0), (self.uhd_usrp_sink_0, 0))
+        self.connect((self.digital_gmsk_demod_0, 0), (self.blocks_char_to_float_0, 0))
+        self.connect((self.uhd_usrp_source_1, 0), (self.digital_gmsk_demod_0, 0))
 
 
     def closeEvent(self, event):
@@ -186,6 +167,19 @@ class fft_example(gr.top_block, Qt.QWidget):
 
         event.accept()
 
+    def get_tx_gain(self):
+        return self.tx_gain
+
+    def set_tx_gain(self, tx_gain):
+        self.tx_gain = tx_gain
+        self.uhd_usrp_sink_0.set_normalized_gain(self.tx_gain, 0)
+
+    def get_sdr_serial_1(self):
+        return self.sdr_serial_1
+
+    def set_sdr_serial_1(self, sdr_serial_1):
+        self.sdr_serial_1 = sdr_serial_1
+
     def get_samp_rate(self):
         return self.samp_rate
 
@@ -193,13 +187,15 @@ class fft_example(gr.top_block, Qt.QWidget):
         self.samp_rate = samp_rate
         self.uhd_usrp_sink_0.set_samp_rate(self.samp_rate)
         self.uhd_usrp_sink_0.set_bandwidth(self.samp_rate, 0)
+        self.uhd_usrp_source_1.set_samp_rate(self.samp_rate)
+        self.uhd_usrp_source_1.set_bandwidth(self.samp_rate, 0)
 
     def get_gain(self):
         return self.gain
 
     def set_gain(self, gain):
         self.gain = gain
-        self.uhd_usrp_sink_0.set_normalized_gain(self.gain, 0)
+        self.uhd_usrp_source_1.set_normalized_gain(self.gain, 0)
 
     def get_freq(self):
         return self.freq
