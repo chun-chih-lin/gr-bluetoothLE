@@ -205,20 +205,6 @@ blocks:
     bus_structure: null
     coordinate: [480, 408.0]
     rotation: 0
-    state: disabled
-- name: blocks_message_debug_0_0
-  id: blocks_message_debug
-  parameters:
-    affinity: ''
-    alias: ''
-    comment: ''
-    en_uvec: 'True'
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [1320, 224.0]
-    rotation: 0
     state: enabled
 - name: bluetoothLE_ble_rf_sig_gen_0
   id: bluetoothLE_ble_rf_sig_gen
@@ -265,7 +251,7 @@ blocks:
     minoutbuf: '0'
     mu: '0.5'
     omega_relative_limit: '0.005'
-    samples_per_symbol: '4'
+    samples_per_symbol: int(samp_rate/1e6)
     verbose: 'False'
   states:
     bus_sink: false
@@ -1119,7 +1105,6 @@ connections:
 - [blocks_file_source_0, '0', uhd_usrp_sink_0, '0']
 - [bluetoothLE_ble_rf_sig_gen_0, '0', qtgui_time_sink_x_0_0_0_0_0_0, '0']
 - [bluetoothLE_ble_rf_sig_gen_0, '0', uhd_usrp_sink_0, '0']
-- [bluetoothLE_packet_sink_0, out, blocks_message_debug_0_0, print]
 - [bluetoothLE_packet_sink_0, out, drl_ble_sink_0, pdu]
 - [digital_gmsk_demod_0, '0', blocks_char_to_float_0, '0']
 - [drl_redis_source_0, ble, blocks_message_debug_0, print]

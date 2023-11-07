@@ -192,7 +192,7 @@ class ble_rf_sig_gen(gr.sync_block):
             return
         if self.is_hex(pdu_message):
             self.sent = 0
-            payload_bits, payload_len = self.generate_payload(pdu_message)
+            payload_bits, payload_len = self.generate_payload(pdu_message + "0")
             header = self.generate_header(payload_len)
             ttl_pdu = f"{header}{payload_bits}"
             ttl_pdu_crc, crc = self.crc24(ttl_pdu)
@@ -203,8 +203,8 @@ class ble_rf_sig_gen(gr.sync_block):
             self.new_msg = 1
             self.tx_timestamp = datetime.datetime.now().microsecond
         else:
+            print(f"The input is invalid. Not hex. {pdu_message}")
             pdu_message = ""
-            print("The input is invalid. Not hex.")
 
     def work(self, input_items, output_items):
         global pdu_message

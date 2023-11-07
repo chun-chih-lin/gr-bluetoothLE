@@ -135,7 +135,7 @@ class fft_example(gr.top_block, Qt.QWidget):
         self.drl_redis_source_0 = drl.redis_source()
         self.drl_ble_sink_0 = drl.ble_sink()
         self.digital_gmsk_demod_0 = digital.gmsk_demod(
-            samples_per_symbol=4,
+            samples_per_symbol=(int(samp_rate/1e6)),
             gain_mu=0.175,
             mu=0.5,
             omega_relative_limit=0.005,
@@ -143,15 +143,15 @@ class fft_example(gr.top_block, Qt.QWidget):
             verbose=False,log=False)
         self.bluetoothLE_packet_sink_0 = bluetoothLE.packet_sink()
         self.bluetoothLE_ble_rf_sig_gen_0 = bluetoothLE.ble_rf_sig_gen(4, '11')
-        self.blocks_message_debug_0_0 = blocks.message_debug(True)
+        self.blocks_message_debug_0 = blocks.message_debug(True)
         self.blocks_char_to_float_0 = blocks.char_to_float(1, 1)
 
 
         ##################################################
         # Connections
         ##################################################
-        self.msg_connect((self.bluetoothLE_packet_sink_0, 'out'), (self.blocks_message_debug_0_0, 'print'))
         self.msg_connect((self.bluetoothLE_packet_sink_0, 'out'), (self.drl_ble_sink_0, 'pdu'))
+        self.msg_connect((self.drl_redis_source_0, 'ble'), (self.blocks_message_debug_0, 'print'))
         self.msg_connect((self.drl_redis_source_0, 'ble'), (self.bluetoothLE_ble_rf_sig_gen_0, 'pdu in'))
         self.connect((self.blocks_char_to_float_0, 0), (self.bluetoothLE_packet_sink_0, 0))
         self.connect((self.bluetoothLE_ble_rf_sig_gen_0, 0), (self.uhd_usrp_sink_0, 0))
