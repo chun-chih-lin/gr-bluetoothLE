@@ -34,18 +34,6 @@ options:
 
 blocks:
 - name: freq
-  id: variable
-  parameters:
-    comment: ''
-    value: 2412e6
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [336, 52.0]
-    rotation: 0
-    state: disabled
-- name: freq
   id: variable_qtgui_range
   parameters:
     comment: ''
@@ -63,10 +51,10 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1048, 476.0]
+    coordinate: [768, 444.0]
     rotation: 0
     state: enabled
-- name: gain
+- name: rx_gain
   id: variable_qtgui_range
   parameters:
     comment: ''
@@ -78,27 +66,15 @@ blocks:
     start: '0'
     step: '0.001'
     stop: '1'
-    value: '0.07'
+    value: '0.5'
     widget: counter_slider
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1136, 28.0]
+    coordinate: [336, 92.0]
     rotation: 0
     state: true
-- name: samp_rate
-  id: variable
-  parameters:
-    comment: ''
-    value: 20e6
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [336, 116.0]
-    rotation: 0
-    state: disabled
 - name: samp_rate
   id: variable_qtgui_range
   parameters:
@@ -117,7 +93,19 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [760, 28.0]
+    coordinate: [200, 92.0]
+    rotation: 0
+    state: true
+- name: sdr_addr
+  id: variable
+  parameters:
+    comment: ''
+    value: '"addr=192.168.40.2"'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [176, 244.0]
     rotation: 0
     state: true
 - name: sdr_serial_1
@@ -150,7 +138,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [904, 476.0]
+    coordinate: [904, 444.0]
     rotation: 0
     state: true
 - name: blocks_char_to_float_0
@@ -170,26 +158,22 @@ blocks:
     coordinate: [984, 180.0]
     rotation: 0
     state: enabled
-- name: blocks_file_source_0
-  id: blocks_file_source
+- name: blocks_file_sink_0
+  id: blocks_file_sink
   parameters:
     affinity: ''
     alias: ''
-    begin_tag: pmt.PMT_NIL
+    append: 'False'
     comment: ''
-    file: /home/chunchi/Desktop/MyGMSK_0830
-    length: '0'
-    maxoutbuf: '0'
-    minoutbuf: '0'
-    offset: '0'
-    repeat: 'True'
+    file: /home/chunchi/Desktop/rx_ble
     type: complex
+    unbuffered: 'False'
     vlen: '1'
   states:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [424, 516.0]
+    coordinate: [760, 68.0]
     rotation: 0
     state: disabled
 - name: blocks_message_debug_0
@@ -203,9 +187,9 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [480, 408.0]
+    coordinate: [1104, 272.0]
     rotation: 0
-    state: enabled
+    state: disabled
 - name: bluetoothLE_ble_rf_sig_gen_0
   id: bluetoothLE_ble_rf_sig_gen
   parameters:
@@ -220,7 +204,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [480, 348.0]
+    coordinate: [512, 348.0]
     rotation: 0
     state: enabled
 - name: bluetoothLE_packet_sink_0
@@ -235,7 +219,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1152, 184.0]
+    coordinate: [1144, 184.0]
     rotation: 0
     state: enabled
 - name: digital_gmsk_demod_0
@@ -270,7 +254,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1320, 184.0]
+    coordinate: [1312, 184.0]
     rotation: 0
     state: true
 - name: drl_redis_source_0
@@ -285,106 +269,9 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [232, 360.0]
+    coordinate: [304, 360.0]
     rotation: 0
     state: enabled
-- name: qtgui_time_sink_x_0_0_0_0_0_0
-  id: qtgui_time_sink_x
-  parameters:
-    affinity: ''
-    alias: ''
-    alpha1: '1.0'
-    alpha10: '1.0'
-    alpha2: '1.0'
-    alpha3: '1.0'
-    alpha4: '1.0'
-    alpha5: '1.0'
-    alpha6: '1.0'
-    alpha7: '1.0'
-    alpha8: '1.0'
-    alpha9: '1.0'
-    autoscale: 'False'
-    axislabels: 'True'
-    color1: blue
-    color10: dark blue
-    color2: red
-    color3: green
-    color4: black
-    color5: cyan
-    color6: magenta
-    color7: yellow
-    color8: dark red
-    color9: dark green
-    comment: ''
-    ctrlpanel: 'False'
-    entags: 'True'
-    grid: 'False'
-    gui_hint: ''
-    label1: Signal 1
-    label10: Signal 10
-    label2: Signal 2
-    label3: Signal 3
-    label4: Signal 4
-    label5: Signal 5
-    label6: Signal 6
-    label7: Signal 7
-    label8: Signal 8
-    label9: Signal 9
-    legend: 'True'
-    marker1: '-1'
-    marker10: '-1'
-    marker2: '-1'
-    marker3: '-1'
-    marker4: '-1'
-    marker5: '-1'
-    marker6: '-1'
-    marker7: '-1'
-    marker8: '-1'
-    marker9: '-1'
-    name: '"TX Waveform"'
-    nconnections: '1'
-    size: '2000'
-    srate: '1'
-    stemplot: 'False'
-    style1: '1'
-    style10: '1'
-    style2: '1'
-    style3: '1'
-    style4: '1'
-    style5: '1'
-    style6: '1'
-    style7: '1'
-    style8: '1'
-    style9: '1'
-    tr_chan: '0'
-    tr_delay: '0'
-    tr_level: '0.0'
-    tr_mode: qtgui.TRIG_MODE_FREE
-    tr_slope: qtgui.TRIG_SLOPE_POS
-    tr_tag: '""'
-    type: complex
-    update_time: '0.10'
-    width1: '1'
-    width10: '1'
-    width2: '1'
-    width3: '1'
-    width4: '1'
-    width5: '1'
-    width6: '1'
-    width7: '1'
-    width8: '1'
-    width9: '1'
-    ylabel: Amplitude
-    ymax: '1'
-    ymin: '-1'
-    yunit: '""'
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [760, 468.0]
-    rotation: 0
-    state: disabled
 - name: uhd_usrp_sink_0
   id: uhd_usrp_sink
   parameters:
@@ -497,7 +384,7 @@ blocks:
     clock_source7: ''
     comment: ''
     dev_addr: '""'
-    dev_args: sdr_serial_1
+    dev_args: sdr_addr
     gain0: tx_gain
     gain1: '0'
     gain10: '0'
@@ -838,8 +725,8 @@ blocks:
     dc_offs_enb8: default
     dc_offs_enb9: default
     dev_addr: ''
-    dev_args: sdr_serial_1
-    gain0: gain
+    dev_args: sdr_addr
+    gain0: rx_gain
     gain1: '0'
     gain10: '0'
     gain11: '0'
@@ -1101,14 +988,11 @@ blocks:
 
 connections:
 - [blocks_char_to_float_0, '0', bluetoothLE_packet_sink_0, '0']
-- [blocks_file_source_0, '0', qtgui_time_sink_x_0_0_0_0_0_0, '0']
-- [blocks_file_source_0, '0', uhd_usrp_sink_0, '0']
-- [bluetoothLE_ble_rf_sig_gen_0, '0', qtgui_time_sink_x_0_0_0_0_0_0, '0']
 - [bluetoothLE_ble_rf_sig_gen_0, '0', uhd_usrp_sink_0, '0']
 - [bluetoothLE_packet_sink_0, out, drl_ble_sink_0, pdu]
 - [digital_gmsk_demod_0, '0', blocks_char_to_float_0, '0']
-- [drl_redis_source_0, ble, blocks_message_debug_0, print]
 - [drl_redis_source_0, ble, bluetoothLE_ble_rf_sig_gen_0, pdu in]
+- [uhd_usrp_source_1, '0', blocks_file_sink_0, '0']
 - [uhd_usrp_source_1, '0', digital_gmsk_demod_0, '0']
 
 metadata:

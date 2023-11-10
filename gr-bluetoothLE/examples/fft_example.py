@@ -81,8 +81,9 @@ class fft_example(gr.top_block, Qt.QWidget):
         ##################################################
         self.tx_gain = tx_gain = 0.7
         self.sdr_serial_1 = sdr_serial_1 = "serial=327124F"
+        self.sdr_addr = sdr_addr = "addr=192.168.40.2"
         self.samp_rate = samp_rate = 4e6
-        self.gain = gain = 0.07
+        self.rx_gain = rx_gain = 0.5
         self.freq = freq = 2410e6
 
         ##################################################
@@ -95,14 +96,14 @@ class fft_example(gr.top_block, Qt.QWidget):
         self._samp_rate_range = Range(1e6, 20e6, 1e6, 4e6, 200)
         self._samp_rate_win = RangeWidget(self._samp_rate_range, self.set_samp_rate, "'samp_rate'", "counter_slider", float, QtCore.Qt.Horizontal)
         self.top_layout.addWidget(self._samp_rate_win)
-        self._gain_range = Range(0, 1, 0.001, 0.07, 200)
-        self._gain_win = RangeWidget(self._gain_range, self.set_gain, "'gain'", "counter_slider", float, QtCore.Qt.Horizontal)
-        self.top_layout.addWidget(self._gain_win)
+        self._rx_gain_range = Range(0, 1, 0.001, 0.5, 200)
+        self._rx_gain_win = RangeWidget(self._rx_gain_range, self.set_rx_gain, "'rx_gain'", "counter_slider", float, QtCore.Qt.Horizontal)
+        self.top_layout.addWidget(self._rx_gain_win)
         self._freq_range = Range(2400e6, 2480e6, 5e6, 2410e6, 200)
         self._freq_win = RangeWidget(self._freq_range, self.set_freq, "'freq'", "counter_slider", float, QtCore.Qt.Horizontal)
         self.top_layout.addWidget(self._freq_win)
         self.uhd_usrp_source_1 = uhd.usrp_source(
-            ",".join(('', sdr_serial_1)),
+            ",".join(('', sdr_addr)),
             uhd.stream_args(
                 cpu_format="fc32",
                 args='',
@@ -115,9 +116,9 @@ class fft_example(gr.top_block, Qt.QWidget):
         self.uhd_usrp_source_1.set_center_freq(2420e6, 0)
         self.uhd_usrp_source_1.set_antenna("RX2", 0)
         self.uhd_usrp_source_1.set_bandwidth(samp_rate, 0)
-        self.uhd_usrp_source_1.set_normalized_gain(gain, 0)
+        self.uhd_usrp_source_1.set_normalized_gain(rx_gain, 0)
         self.uhd_usrp_sink_0 = uhd.usrp_sink(
-            ",".join(("", sdr_serial_1)),
+            ",".join(("", sdr_addr)),
             uhd.stream_args(
                 cpu_format="fc32",
                 args='',
@@ -143,7 +144,6 @@ class fft_example(gr.top_block, Qt.QWidget):
             verbose=False,log=False)
         self.bluetoothLE_packet_sink_0 = bluetoothLE.packet_sink()
         self.bluetoothLE_ble_rf_sig_gen_0 = bluetoothLE.ble_rf_sig_gen(4, '11')
-        self.blocks_message_debug_0 = blocks.message_debug(True)
         self.blocks_char_to_float_0 = blocks.char_to_float(1, 1)
 
 
@@ -151,7 +151,6 @@ class fft_example(gr.top_block, Qt.QWidget):
         # Connections
         ##################################################
         self.msg_connect((self.bluetoothLE_packet_sink_0, 'out'), (self.drl_ble_sink_0, 'pdu'))
-        self.msg_connect((self.drl_redis_source_0, 'ble'), (self.blocks_message_debug_0, 'print'))
         self.msg_connect((self.drl_redis_source_0, 'ble'), (self.bluetoothLE_ble_rf_sig_gen_0, 'pdu in'))
         self.connect((self.blocks_char_to_float_0, 0), (self.bluetoothLE_packet_sink_0, 0))
         self.connect((self.bluetoothLE_ble_rf_sig_gen_0, 0), (self.uhd_usrp_sink_0, 0))
@@ -180,6 +179,12 @@ class fft_example(gr.top_block, Qt.QWidget):
     def set_sdr_serial_1(self, sdr_serial_1):
         self.sdr_serial_1 = sdr_serial_1
 
+    def get_sdr_addr(self):
+        return self.sdr_addr
+
+    def set_sdr_addr(self, sdr_addr):
+        self.sdr_addr = sdr_addr
+
     def get_samp_rate(self):
         return self.samp_rate
 
@@ -190,12 +195,12 @@ class fft_example(gr.top_block, Qt.QWidget):
         self.uhd_usrp_source_1.set_samp_rate(self.samp_rate)
         self.uhd_usrp_source_1.set_bandwidth(self.samp_rate, 0)
 
-    def get_gain(self):
-        return self.gain
+    def get_rx_gain(self):
+        return self.rx_gain
 
-    def set_gain(self, gain):
-        self.gain = gain
-        self.uhd_usrp_source_1.set_normalized_gain(self.gain, 0)
+    def set_rx_gain(self, rx_gain):
+        self.rx_gain = rx_gain
+        self.uhd_usrp_source_1.set_normalized_gain(self.rx_gain, 0)
 
     def get_freq(self):
         return self.freq
