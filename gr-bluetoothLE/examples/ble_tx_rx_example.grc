@@ -108,7 +108,7 @@ blocks:
     coordinate: [176, 244.0]
     rotation: 0
     state: true
-- name: sdr_serial_1
+- name: sdr_serial
   id: variable
   parameters:
     comment: ''
@@ -131,8 +131,8 @@ blocks:
     rangeType: float
     start: '0'
     step: '0.001'
-    stop: '1'
-    value: '0.7'
+    stop: '1.0'
+    value: '1.0'
     widget: counter_slider
   states:
     bus_sink: false
@@ -176,20 +176,6 @@ blocks:
     coordinate: [760, 68.0]
     rotation: 0
     state: disabled
-- name: blocks_message_debug_0
-  id: blocks_message_debug
-  parameters:
-    affinity: ''
-    alias: ''
-    comment: ''
-    en_uvec: 'True'
-  states:
-    bus_sink: false
-    bus_source: false
-    bus_structure: null
-    coordinate: [1104, 272.0]
-    rotation: 0
-    state: disabled
 - name: bluetoothLE_ble_rf_sig_gen_0
   id: bluetoothLE_ble_rf_sig_gen
   parameters:
@@ -199,7 +185,7 @@ blocks:
     comment: ''
     maxoutbuf: '0'
     minoutbuf: '0'
-    sps: '4'
+    sps: int(samp_rate/1e6)
   states:
     bus_sink: false
     bus_source: false
@@ -254,7 +240,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1312, 184.0]
+    coordinate: [1376, 184.0]
     rotation: 0
     state: true
 - name: drl_redis_source_0
@@ -384,7 +370,7 @@ blocks:
     clock_source7: ''
     comment: ''
     dev_addr: '""'
-    dev_args: sdr_addr
+    dev_args: sdr_serial
     gain0: tx_gain
     gain1: '0'
     gain10: '0'
@@ -546,7 +532,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [784, 284.0]
+    coordinate: [1080, 284.0]
     rotation: 0
     state: enabled
 - name: uhd_usrp_source_1
@@ -725,7 +711,7 @@ blocks:
     dc_offs_enb8: default
     dc_offs_enb9: default
     dev_addr: ''
-    dev_args: sdr_addr
+    dev_args: sdr_serial
     gain0: rx_gain
     gain1: '0'
     gain10: '0'

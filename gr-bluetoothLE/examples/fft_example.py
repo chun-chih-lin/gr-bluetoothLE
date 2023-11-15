@@ -79,8 +79,8 @@ class fft_example(gr.top_block, Qt.QWidget):
         ##################################################
         # Variables
         ##################################################
-        self.tx_gain = tx_gain = 0.7
-        self.sdr_serial_1 = sdr_serial_1 = "serial=327124F"
+        self.tx_gain = tx_gain = 1.0
+        self.sdr_serial = sdr_serial = "serial=327124F"
         self.sdr_addr = sdr_addr = "addr=192.168.40.2"
         self.samp_rate = samp_rate = 4e6
         self.rx_gain = rx_gain = 0.5
@@ -90,7 +90,7 @@ class fft_example(gr.top_block, Qt.QWidget):
         # Blocks
         ##################################################
 
-        self._tx_gain_range = Range(0, 1, 0.001, 0.7, 200)
+        self._tx_gain_range = Range(0, 1.0, 0.001, 1.0, 200)
         self._tx_gain_win = RangeWidget(self._tx_gain_range, self.set_tx_gain, "'tx_gain'", "counter_slider", float, QtCore.Qt.Horizontal)
         self.top_layout.addWidget(self._tx_gain_win)
         self._samp_rate_range = Range(1e6, 20e6, 1e6, 4e6, 200)
@@ -103,7 +103,7 @@ class fft_example(gr.top_block, Qt.QWidget):
         self._freq_win = RangeWidget(self._freq_range, self.set_freq, "'freq'", "counter_slider", float, QtCore.Qt.Horizontal)
         self.top_layout.addWidget(self._freq_win)
         self.uhd_usrp_source_1 = uhd.usrp_source(
-            ",".join(('', sdr_addr)),
+            ",".join(('', sdr_serial)),
             uhd.stream_args(
                 cpu_format="fc32",
                 args='',
@@ -118,7 +118,7 @@ class fft_example(gr.top_block, Qt.QWidget):
         self.uhd_usrp_source_1.set_bandwidth(samp_rate, 0)
         self.uhd_usrp_source_1.set_normalized_gain(rx_gain, 0)
         self.uhd_usrp_sink_0 = uhd.usrp_sink(
-            ",".join(("", sdr_addr)),
+            ",".join(("", sdr_serial)),
             uhd.stream_args(
                 cpu_format="fc32",
                 args='',
@@ -143,7 +143,7 @@ class fft_example(gr.top_block, Qt.QWidget):
             freq_error=0.0,
             verbose=False,log=False)
         self.bluetoothLE_packet_sink_0 = bluetoothLE.packet_sink()
-        self.bluetoothLE_ble_rf_sig_gen_0 = bluetoothLE.ble_rf_sig_gen(4, '11')
+        self.bluetoothLE_ble_rf_sig_gen_0 = bluetoothLE.ble_rf_sig_gen(int(samp_rate/1e6), '11')
         self.blocks_char_to_float_0 = blocks.char_to_float(1, 1)
 
 
@@ -173,11 +173,11 @@ class fft_example(gr.top_block, Qt.QWidget):
         self.tx_gain = tx_gain
         self.uhd_usrp_sink_0.set_normalized_gain(self.tx_gain, 0)
 
-    def get_sdr_serial_1(self):
-        return self.sdr_serial_1
+    def get_sdr_serial(self):
+        return self.sdr_serial
 
-    def set_sdr_serial_1(self, sdr_serial_1):
-        self.sdr_serial_1 = sdr_serial_1
+    def set_sdr_serial(self, sdr_serial):
+        self.sdr_serial = sdr_serial
 
     def get_sdr_addr(self):
         return self.sdr_addr
