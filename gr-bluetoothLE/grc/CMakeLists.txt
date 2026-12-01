@@ -29,5 +29,7 @@ install(FILES
     bluetoothLE_ble_sync.block.yml
     bluetoothLE_wave_mean.block.yml
     bluetoothLE_packet_sink.block.yml
-    bluetoothLE_source_test.block.yml DESTINATION share/gnuradio/grc/blocks
+    bluetoothLE_source_test.block.yml
+    bluetoothLE_ble_redis_sink.block.yml
+    bluetoothLE_ble_redis_source.block.yml DESTINATION share/gnuradio/grc/blocks
 )

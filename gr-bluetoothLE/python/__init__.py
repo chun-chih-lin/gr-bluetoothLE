@@ -50,4 +50,6 @@ from .ble_sync import ble_sync
 from .wave_mean import wave_mean
 from .packet_sink import packet_sink
 from .source_test import source_test
+from .ble_redis_sink import ble_redis_sink
+from .ble_redis_source import ble_redis_source
 #
