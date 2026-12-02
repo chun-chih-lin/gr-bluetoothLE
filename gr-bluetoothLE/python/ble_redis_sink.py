@@ -15,13 +15,13 @@ import socket
 import numpy
 from gnuradio import gr
 
-class ble_sink(gr.sync_block):
+class ble_redis_sink(gr.sync_block):
     """
-    docstring for block ble_sink
+    docstring for block ble_redis_sink
     """
     def __init__(self):
         gr.sync_block.__init__(self,
-            name="ble_sink",
+            name="ble_redis_sink",
             in_sig=None,
             out_sig=None)
         

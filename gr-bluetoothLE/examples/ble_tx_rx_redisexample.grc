@@ -169,7 +169,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [760, 68.0]
+    coordinate: [760, 48.0]
     rotation: 0
     state: disabled
 - name: bluetoothLE_ble_redis_sink_0
