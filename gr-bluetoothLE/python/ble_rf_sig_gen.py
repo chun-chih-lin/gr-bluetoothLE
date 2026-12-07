@@ -201,7 +201,7 @@ class ble_rf_sig_gen(gr.sync_block):
 
             phy_bits = self.generate_phy_frame(self.get_preamble(), self.get_access_address(), ttl_pdu_crc_ary)
             self.waveform = self.GMSK_Mod(phy_bits)
-            print(f"{self.waveform.shape = }")
+            print(f"{np.array(self.waveform).shape = }")
             self.new_msg = 1
             self.tx_timestamp = datetime.datetime.now().microsecond
         else:
