@@ -32,7 +32,7 @@ class ble_redis_sink(gr.sync_block):
         self.set_msg_handler(pmt.string_to_symbol("pdu"), self.parse_pdu_into_db)
 
     def parse_pdu_into_db(self, pdu):
-        print(f"pdu: {pdu}")
+        # print(f"pdu: {pdu}")
         try:
             if pmt.is_pair(pdu):
                 msg = pmt.cdr(pdu)
@@ -47,7 +47,6 @@ class ble_redis_sink(gr.sync_block):
 
             # Transfer the received packet to the gateway node
             # This will trigger the GatewayNode.rf_upon_rx() function
-            print(f"db.set {msg}")
             self.redis_db.set("Trans:RX:ble", msg)
 
             # rx_d_id = self.checking_timing()
