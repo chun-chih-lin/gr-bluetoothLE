@@ -59,3 +59,4 @@ from .ble_redis_queue_source import ble_redis_queue_source
 from .ble_redis_queue_sink import ble_redis_queue_sink
 from .ble_rf_sig_gen_addr import ble_rf_sig_gen_addr
 from .ble_addr_filter import ble_addr_filter
+from .ble_1m_rx import ble_1m_rx

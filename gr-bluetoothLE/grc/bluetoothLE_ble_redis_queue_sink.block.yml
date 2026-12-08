@@ -3,7 +3,7 @@ label: BLE Redis Queue Sink
 category: '[bluetoothLE]'
 templates:
   imports: import bluetoothLE
-  make: bluetoothLE.ble_redis_queue_sink(host=${host}, port=${port}, db=${db}, with_timestamp=${with_timestamp})
+  make: bluetoothLE.ble_redis_queue_sink(host=${host}, port=${port}, db=${db}, queue_key=${queue_key}, legacy_key=${legacy_key}, with_timestamp=${with_timestamp})
 parameters:
 - id: host
   label: Host
@@ -17,6 +17,14 @@ parameters:
   label: DB
   dtype: int
   default: '0'
+- id: queue_key
+  label: Queue key (RPUSH)
+  dtype: string
+  default: 'Trans:RX:ble:q'
+- id: legacy_key
+  label: Trigger key (SET, empty = none)
+  dtype: string
+  default: 'Trans:RX:ble'
 - id: with_timestamp
   label: JSON with timestamp
   dtype: bool

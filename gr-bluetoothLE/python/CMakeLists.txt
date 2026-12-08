@@ -44,6 +44,7 @@ GR_PYTHON_INSTALL(
     ble_redis_queue_sink.py
     ble_rf_sig_gen_addr.py
     ble_addr_filter.py
+    ble_1m_rx.py
     ble_redis_source.py DESTINATION ${GR_PYTHON_DIR}/bluetoothLE
 )
 

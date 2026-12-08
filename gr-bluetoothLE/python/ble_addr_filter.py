@@ -101,7 +101,6 @@ class ble_addr_filter(gr.basic_block):
             pdu = "0" + pdu
         a = 2 * self.dst_offset
         dst = pdu[a:a + 2 * self.dst_len]
-        print(f"{dst = }, {self.my_addr = }")
         if self.mode == "all":
             ok = True
         elif self.my_addr is None:
@@ -110,7 +109,6 @@ class ble_addr_filter(gr.basic_block):
             ok = dst == self.my_addr
         else:
             ok = dst == self.my_addr or dst == self.bcast
-
         if ok:
             self.n_mine += 1
             self.message_port_pub(pmt.intern("mine"), pmt.intern(pdu))

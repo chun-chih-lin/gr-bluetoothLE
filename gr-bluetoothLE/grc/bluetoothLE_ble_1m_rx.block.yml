@@ -1,0 +1,61 @@
+id: bluetoothLE_ble_1m_rx
+label: BLE 1M RX (real devices)
+category: '[bluetoothLE]'
+templates:
+  imports: import bluetoothLE
+  make: bluetoothLE.ble_1m_rx(${samp_rate}, ${channel}, ${access_address}, ${crc_init}, ${check_crc}, ${max_aa_errors}, rf_freq=${rf_freq}, whitening_init=${whitening_init}, auto_whitening=${auto_whitening})
+  callbacks:
+  - set_rf_freq(${rf_freq})
+parameters:
+- id: samp_rate
+  label: Sample rate (n x 1e6)
+  dtype: float
+  default: samp_rate
+- id: rf_freq
+  label: RF frequency (Hz, sets the channel; 0 = use BLE channel)
+  dtype: float
+  default: '2440e6'
+- id: channel
+  label: BLE channel (used only if RF frequency = 0)
+  dtype: int
+  default: '17'
+- id: whitening_init
+  label: Whitening init (-1 = from channel, 0 = off)
+  dtype: int
+  default: '-1'
+- id: auto_whitening
+  label: Auto-detect whitening on CRC fail
+  dtype: bool
+  default: 'True'
+- id: access_address
+  label: Access address
+  dtype: int
+  default: '0x8E89BED6'
+- id: crc_init
+  label: CRC init
+  dtype: int
+  default: '0x555555'
+- id: check_crc
+  label: Check CRC
+  dtype: bool
+  default: 'True'
+- id: max_aa_errors
+  label: Max AA bit errors
+  dtype: int
+  default: '1'
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+outputs:
+- label: out
+  domain: message
+  optional: true
+- label: info
+  domain: message
+  optional: true
+documentation: |-
+  Real BLE LE 1M advertising receiver: frequency-offset tolerant sync, dewhitening, BLE CRC-24.
+  out  = payload hex (AdvA + AdvData, air byte order)
+  info = JSON: pdu_type, adv_addr, adv_data, ad, rssi_dbfs, cfo_hz, crc_ok, t, ch
+file_format: 1
