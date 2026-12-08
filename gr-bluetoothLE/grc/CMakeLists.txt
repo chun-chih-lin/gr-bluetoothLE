@@ -31,5 +31,9 @@ install(FILES
     bluetoothLE_packet_sink.block.yml
     bluetoothLE_source_test.block.yml
     bluetoothLE_ble_redis_sink.block.yml
+    bluetoothLE_ble_burst_rx.block.yml
+    bluetoothLE_ble_rf_sig_gen_safe.block.yml
+    bluetoothLE_ble_redis_queue_source.block.yml
+    bluetoothLE_ble_redis_queue_sink.block.yml
     bluetoothLE_ble_redis_source.block.yml DESTINATION share/gnuradio/grc/blocks
 )

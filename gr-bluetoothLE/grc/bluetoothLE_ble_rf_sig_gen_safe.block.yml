@@ -1,0 +1,25 @@
+id: bluetoothLE_ble_rf_sig_gen_safe
+label: BLE Signal Generation (queued)
+category: '[bluetoothLE]'
+templates:
+  imports: import bluetoothLE
+  make: bluetoothLE.ble_rf_sig_gen_safe(${sps}, ${adv_addr})
+parameters:
+- id: sps
+  label: SamplePerSymbol
+  dtype: int
+  default: '2'
+- id: adv_addr
+  label: AdvAddress
+  dtype: string
+  default: '11'
+inputs:
+- label: pdu in
+  domain: message
+  optional: true
+outputs:
+- label: tx out
+  domain: stream
+  dtype: complex
+  optional: true
+file_format: 1

@@ -1,0 +1,32 @@
+id: bluetoothLE_ble_burst_rx
+label: BLE Burst RX (no clock loop)
+category: '[bluetoothLE]'
+templates:
+  imports: import bluetoothLE
+  make: bluetoothLE.ble_burst_rx(${sps}, ${max_aa_errors}, ${check_crc}, ${max_pdu_len})
+parameters:
+- id: sps
+  label: Samples/Symbol
+  dtype: int
+  default: '2'
+- id: max_aa_errors
+  label: Max AA bit errors
+  dtype: int
+  default: '1'
+- id: check_crc
+  label: Check CRC
+  dtype: bool
+  default: 'True'
+- id: max_pdu_len
+  label: Max PDU length (bytes)
+  dtype: int
+  default: '64'
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+outputs:
+- label: out
+  domain: message
+  optional: true
+file_format: 1

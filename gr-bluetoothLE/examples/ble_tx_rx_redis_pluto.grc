@@ -7,16 +7,17 @@ options:
     copyright: ''
     description: ''
     gen_linking: dynamic
-    generate_options: no_gui
-    generator_class_name: PythonNoGuiGenerator
-    generator_module: gnuradio.grc.workflows.python_nogui
+    generate_options: qt_gui
+    generator_class_name: PythonQtGuiGenerator
+    generator_module: gnuradio.grc.workflows.python_qt_gui
     hier_block_src_path: '.:'
     id: fft_example
     max_nouts: '0'
     output_language: python
+    qt_qss_theme: ''
     realtime_scheduling: ''
+    run: 'True'
     run_command: '{python} -u {filename}'
-    run_options: prompt
     thread_safe_setters: ''
     title: BLE TX RX Redis
   states:
@@ -86,7 +87,7 @@ blocks:
   id: variable
   parameters:
     comment: ''
-    value: int(4e6)
+    value: int(2e6)
   states:
     bus_sink: false
     bus_source: false
@@ -207,6 +208,21 @@ blocks:
     coordinate: [760, 48.0]
     rotation: 0
     state: disabled
+- name: blocks_message_debug_0
+  id: blocks_message_debug
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    en_uvec: 'True'
+    log_level: info
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1320, 320.0]
+    rotation: 0
+    state: enabled
 - name: bluetoothLE_ble_redis_sink_0
   id: bluetoothLE_ble_redis_sink
   parameters:
@@ -225,7 +241,7 @@ blocks:
   parameters:
     affinity: ''
     alias: ''
-    comment: ''
+    comment: SET Trans:ble {message_to_send}
     maxoutbuf: '0'
     minoutbuf: '0'
   states:
@@ -380,6 +396,7 @@ connections:
 - [blocks_char_to_float_0, '0', bluetoothLE_packet_sink_0, '0']
 - [bluetoothLE_ble_redis_source_0, ble, bluetoothLE_ble_rf_sig_gen_0, pdu in]
 - [bluetoothLE_ble_rf_sig_gen_0, '0', iio_pluto_sink_0, '0']
+- [bluetoothLE_packet_sink_0, out, blocks_message_debug_0, print_pdu]
 - [bluetoothLE_packet_sink_0, out, bluetoothLE_ble_redis_sink_0, pdu]
 - [digital_gmsk_demod_0, '0', blocks_char_to_float_0, '0']
 - [iio_pluto_source_0, '0', blocks_file_sink_0, '0']

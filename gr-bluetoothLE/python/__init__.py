@@ -53,3 +53,7 @@ from .source_test import source_test
 from .ble_redis_sink import ble_redis_sink
 from .ble_redis_source import ble_redis_source
 #
+from .ble_burst_rx import ble_burst_rx
+from .ble_rf_sig_gen_safe import ble_rf_sig_gen_safe
+from .ble_redis_queue_source import ble_redis_queue_source
+from .ble_redis_queue_sink import ble_redis_queue_sink

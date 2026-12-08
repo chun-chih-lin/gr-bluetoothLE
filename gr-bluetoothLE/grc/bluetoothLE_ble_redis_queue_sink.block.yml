@@ -1,0 +1,29 @@
+id: bluetoothLE_ble_redis_queue_sink
+label: BLE Redis Queue Sink
+category: '[bluetoothLE]'
+templates:
+  imports: import bluetoothLE
+  make: bluetoothLE.ble_redis_queue_sink(host=${host}, port=${port}, db=${db}, with_timestamp=${with_timestamp})
+parameters:
+- id: host
+  label: Host
+  dtype: string
+  default: 'localhost'
+- id: port
+  label: Port
+  dtype: int
+  default: '6379'
+- id: db
+  label: DB
+  dtype: int
+  default: '0'
+- id: with_timestamp
+  label: JSON with timestamp
+  dtype: bool
+  default: 'False'
+inputs:
+- label: pdu
+  domain: message
+documentation: |-
+  RPUSH Trans:RX:ble:q <pdu> (and SET Trans:RX:ble for the old keyspace trigger).
+file_format: 1

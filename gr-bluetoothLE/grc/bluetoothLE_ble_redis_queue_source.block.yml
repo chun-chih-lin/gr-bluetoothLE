@@ -1,0 +1,32 @@
+id: bluetoothLE_ble_redis_queue_source
+label: BLE Redis Queue Source
+category: '[bluetoothLE]'
+templates:
+  imports: import bluetoothLE
+  make: bluetoothLE.ble_redis_queue_source(${host}, ${port}, ${db})
+parameters:
+- id: host
+  label: Host
+  dtype: string
+  default: '127.0.0.1'
+- id: port
+  label: Port
+  dtype: int
+  default: '6379'
+- id: db
+  label: DB
+  dtype: int
+  default: '0'
+outputs:
+- label: zigbee
+  domain: message
+  optional: true
+- label: wifi
+  domain: message
+  optional: true
+- label: ble
+  domain: message
+  optional: true
+documentation: |-
+  BLPOPs Trans:ble:q / Trans:zigbee:q / Trans:wifi:q (RPUSH from the sender) and publishes each entry, in order.
+file_format: 1

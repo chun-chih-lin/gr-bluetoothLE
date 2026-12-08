@@ -38,6 +38,10 @@ GR_PYTHON_INSTALL(
     packet_sink.py
     source_test.py
     ble_redis_sink.py
+    ble_burst_rx.py
+    ble_rf_sig_gen_safe.py
+    ble_redis_queue_source.py
+    ble_redis_queue_sink.py
     ble_redis_source.py DESTINATION ${GR_PYTHON_DIR}/bluetoothLE
 )
 

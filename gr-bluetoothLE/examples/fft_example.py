@@ -12,6 +12,7 @@
 from PyQt5 import Qt
 from gnuradio import qtgui
 from gnuradio import blocks
+from gnuradio import blocks, gr
 from gnuradio import digital
 from gnuradio import iio
 import bluetoothLE
@@ -67,7 +68,7 @@ class fft_example(gr.top_block, Qt.QWidget):
         # Variables
         ##################################################
         self.sdr_addr = sdr_addr = iio_utils.get_iio_ip()
-        self.samp_rate = samp_rate = int(4e6)
+        self.samp_rate = samp_rate = int(2e6)
         self.freq = freq = int(2.4e9)
 
         ##################################################
@@ -102,6 +103,7 @@ class fft_example(gr.top_block, Qt.QWidget):
         self.bluetoothLE_ble_rf_sig_gen_0 = bluetoothLE.ble_rf_sig_gen(int(samp_rate/1e6), '11')
         self.bluetoothLE_ble_redis_source_0 = bluetoothLE.ble_redis_source()
         self.bluetoothLE_ble_redis_sink_0 = bluetoothLE.ble_redis_sink()
+        self.blocks_message_debug_0 = blocks.message_debug(True, gr.log_levels.info)
         self.blocks_char_to_float_0 = blocks.char_to_float(1, 1)
 
 
@@ -109,6 +111,7 @@ class fft_example(gr.top_block, Qt.QWidget):
         # Connections
         ##################################################
         self.msg_connect((self.bluetoothLE_ble_redis_source_0, 'ble'), (self.bluetoothLE_ble_rf_sig_gen_0, 'pdu in'))
+        self.msg_connect((self.bluetoothLE_packet_sink_0, 'out'), (self.blocks_message_debug_0, 'print_pdu'))
         self.msg_connect((self.bluetoothLE_packet_sink_0, 'out'), (self.bluetoothLE_ble_redis_sink_0, 'pdu'))
         self.connect((self.blocks_char_to_float_0, 0), (self.bluetoothLE_packet_sink_0, 0))
         self.connect((self.bluetoothLE_ble_rf_sig_gen_0, 0), (self.iio_pluto_sink_0, 0))
