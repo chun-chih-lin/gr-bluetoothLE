@@ -1,0 +1,47 @@
+id: bluetoothLE_ble_addr_filter
+label: BLE Address Filter
+category: '[bluetoothLE]'
+templates:
+  imports: import bluetoothLE
+  make: bluetoothLE.ble_addr_filter(my_addr=${my_addr}, mode=${mode}, dst_offset=${dst_offset}, dst_len=${dst_len}, redis_addr_key=${redis_addr_key}, mode_key=${mode_key})
+  callbacks:
+  - set_my_addr(${my_addr})
+  - set_mode(${mode})
+parameters:
+- id: my_addr
+  label: My address (hex, empty = Redis SELF:ID)
+  dtype: string
+  default: ''
+- id: mode
+  label: Mode
+  dtype: string
+  default: 'mine_bcast'
+  options: ['all', 'mine', 'mine_bcast']
+  option_labels: ['All (no filter)', 'Only mine', 'Mine + broadcast']
+- id: dst_offset
+  label: dst byte offset in payload
+  dtype: int
+  default: '1'
+- id: dst_len
+  label: dst bytes
+  dtype: int
+  default: '1'
+- id: redis_addr_key
+  label: Redis key for my address
+  dtype: string
+  default: 'SELF:ID'
+- id: mode_key
+  label: Redis key for mode
+  dtype: string
+  default: 'BLE:FILTER:MODE'
+inputs:
+- label: in
+  domain: message
+outputs:
+- label: mine
+  domain: message
+  optional: true
+- label: others
+  domain: message
+  optional: true
+file_format: 1

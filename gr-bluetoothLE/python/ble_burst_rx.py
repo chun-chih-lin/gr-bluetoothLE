@@ -83,7 +83,7 @@ class ble_burst_rx(gr.sync_block):
         for i in range(pdu_len):
             byte = pl[8 * i:8 * i + 8][::-1]
             val = (val << 8) | int(''.join(str(b) for b in byte), 2)
-        return (format(val, 'x'), end), False
+        return (format(val, '0%dx' % (2 * pdu_len)), end), False
 
     def work(self, input_items, output_items):
         n = len(input_items[0])

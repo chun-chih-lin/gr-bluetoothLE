@@ -1,0 +1,42 @@
+id: bluetoothLE_ble_rf_sig_gen_addr
+label: BLE Signal Generation (src/dst)
+category: '[bluetoothLE]'
+templates:
+  imports: import bluetoothLE
+  make: bluetoothLE.ble_rf_sig_gen_addr(${sps}, ${default_src}, ${default_dst}, ${src_len}, ${dst_len})
+  callbacks:
+  - set_default_src(${default_src})
+  - set_default_dst(${default_dst})
+parameters:
+- id: sps
+  label: SamplePerSymbol
+  dtype: int
+  default: '2'
+- id: default_src
+  label: Default src (hex)
+  dtype: string
+  default: 'a1'
+- id: default_dst
+  label: Default dst (hex)
+  dtype: string
+  default: 'ff'
+- id: src_len
+  label: src bytes
+  dtype: int
+  default: '1'
+- id: dst_len
+  label: dst bytes
+  dtype: int
+  default: '1'
+inputs:
+- label: pdu in
+  domain: message
+  optional: true
+outputs:
+- label: tx out
+  domain: stream
+  dtype: complex
+  optional: true
+documentation: |-
+  Message "src:dst:data", "dst:data" or "data" (hex). Payload = [src][dst][data].
+file_format: 1
